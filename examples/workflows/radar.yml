@@ -1,0 +1,19 @@
+name: Robotics paper radar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Screen the public robotics feed against the catalog
+        run: python3 scripts/radar.py >> "$GITHUB_STEP_SUMMARY"
