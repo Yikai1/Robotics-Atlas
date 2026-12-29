@@ -14,8 +14,9 @@ trace: {"node": "solvesim2real", "depth": "L3", "url": "https://github.com/Ido-Z
 idea: {"en": "Adding early closing resistance to a drawer tests whether a physics correction changes outcomes from matched starts.", "zh": "在抽屉刚开启时补上闭合阻力，对照相同起点的执行结果，检验物理修正是否改变评测结论。"}
 cites: []
 secondary: "simulation"
-simulation: "validation"
+simulation: "verification"
 validation: ["sim"]
+simContribution: {"en": "Matched reruns with added drawer resistance reveal sensitivity to a missing physical constraint.", "zh": "同起点修改抽屉的关闭阻力，检验遗漏的物理约束是否改变判定。"}
 ---
 
 # SolveSim2Real: Physicist–Judge Loop for RoboCasa OpenDrawer

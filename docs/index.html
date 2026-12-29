@@ -11,7 +11,7 @@
       content="Explore robotics research by method, reading priority and citation. Read bilingual ideas and compare approaches in the Simulation and RUA collections."
     />
     <link rel="icon" href="atlas.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=4" />
   </head>
   <body>
     <header>
@@ -62,6 +62,10 @@
           <section>
             <h3 data-zh="收录范围">Collection</h3>
             <div id="scope"></div>
+            <div id="simScope" hidden>
+              <p id="scopeNote"></p>
+              <label class="switch"><span id="studyLabel"></span><input id="simStudies" type="checkbox" aria-describedby="scopeNote" /></label>
+            </div>
           </section>
           <section id="ranking">
             <div class="row">
@@ -170,7 +174,7 @@
       <div id="aboutText"></div>
     </dialog>
     <div id="toast" role="status" hidden></div>
-    <script src="data.js?v=3"></script>
-    <script src="app.js?v=3"></script>
+    <script src="data.js?v=4"></script>
+    <script src="app.js?v=4"></script>
   </body>
 </html>

@@ -15,6 +15,7 @@ idea: {"en": "A library of articulated lab equipment records provenance separate
 cites: []
 simulation: "assets"
 validation: ["sim"]
+simContribution: {"en": "Per-asset load and joint-tracking checks document which lab instruments can be operated.", "zh": "逐项记录实验设备的加载和关节跟踪结果，便于选取可动资产。"}
 ---
 
 # LabReplica v0.5: Articulated laboratory assets for scientific robotics

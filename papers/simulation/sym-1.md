@@ -12,7 +12,6 @@ grade: "B"
 idea: {"en": "Targeted variation of factory contact conditions lets parallel reinforcement learning train both fast execution and recovery.", "zh": "在仿真中重建产线关键接触，针对易变条件做随机化，用并行强化学习同时练习快速执行和出错恢复。"}
 cites: []
 secondary: "policy"
-simulation: "transfer"
 validation: ["sim", "hardware"]
 ---
 

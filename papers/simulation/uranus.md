@@ -14,6 +14,7 @@ cites: []
 secondary: "perception"
 simulation: "world"
 validation: ["sim"]
+simContribution: {"en": "Shared actions drive multiple virtual cameras over time, making long-horizon consistency testable.", "zh": "同一动作序列驱动多相机的连续观测预测，可检查长时视角一致性。"}
 ---
 
 # Uranus: Building the Next-Generation Simulation Infrastructure for Embodied AI

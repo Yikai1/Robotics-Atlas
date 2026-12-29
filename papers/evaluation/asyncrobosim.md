@@ -16,6 +16,7 @@ cites: []
 secondary: "simulation"
 simulation: "validation"
 validation: ["sim", "hardware"]
+simContribution: {"en": "Hardware rankings test whether advancing physics during inference improves simulated evaluation.", "zh": "让物理在推理时继续推进，用真机排序检验时钟设置的预测价值。"}
 ---
 
 # Simulation for Evaluating Robot Policies Should Be Asynchronous and Real-Time

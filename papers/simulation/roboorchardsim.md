@@ -11,7 +11,8 @@ track: "physics"
 grade: "C"
 idea: {"en": "Reusable Isaac scenes and robot components support trajectory collection and policy tests under a common task configuration.", "zh": "复用 Isaac 中的场景和机器人组件，在同一任务配置下采集操作轨迹并运行策略评测。"}
 cites: []
-simulation: "world"
+simulation: "platform"
+simContribution: {"en": "Reusable robot, scene and execution components keep simulation settings consistent across collection and evaluation.", "zh": "把机器人、场景和执行配置封装为可在采集与评测间复用的组件。"}
 ---
 
 # RoboOrchardSim

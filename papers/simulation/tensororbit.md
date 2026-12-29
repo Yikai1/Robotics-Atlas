@@ -14,7 +14,6 @@ trace: {"node": "tensororbit", "depth": "L3", "url": "https://research.tensorwor
 idea: {"en": "A robot program acts on images predicted by a learned simulator, then an agent reviews each run and edits the code.", "zh": "让机器人程序根据学习式仿真预测的画面连续行动，每轮结束后由智能体查看记录并修改程序。"}
 cites: []
 secondary: "agent"
-simulation: "world"
 validation: ["sim", "hardware"]
 ---
 

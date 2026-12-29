@@ -11,7 +11,6 @@ track: "synthetic"
 grade: "C"
 idea: {"en": "A whole-body controller replays mobile manipulation demonstrations in simulation to generate trackable training trajectories.", "zh": "用全身控制器在仿真中重放移动操作示范，自动产出机器人能实际跟踪的训练轨迹。"}
 cites: []
-simulation: "demos"
 validation: ["sim"]
 ---
 

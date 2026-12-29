@@ -1882,3 +1882,33 @@ details p,
   display: block;
   margin: 5px 8px;
 }
+
+#simScope {
+  margin: 7px 1px 0;
+  padding-top: 3px;
+}
+#scopeNote {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #a7bacf;
+  margin: 0 8px 4px;
+}
+#scopeNote a { color: #90ddcd; }
+#simScope label { min-height: 30px; height: auto; white-space: normal; font-size: 13px; gap: 6px; }
+#simScope input { flex: none; }
+#detail .simEvidence {
+  margin: 13px 0;
+  border-left: 2px solid var(--accent);
+  padding: 0 0 0 11px;
+  color: #cbdde7;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#detail .simEvidence h3 {
+  margin: 0 0 3px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+#detail .simEvidence a { color: #9ac9ff; margin-left: 6px; }
+#detail .relation .outside { color: var(--blue); font-size: 12px; margin: 0 0 8px; }

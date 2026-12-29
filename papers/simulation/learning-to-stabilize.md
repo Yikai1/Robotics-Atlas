@@ -13,6 +13,7 @@ idea: {"en": "A learned controller adjusts solver settings from simulation state
 cites: []
 simulation: "physics"
 validation: ["sim"]
+simContribution: {"en": "The learned controller tunes the solver itself, trading runtime against instability and excessive damping.", "zh": "控制策略直接调节求解器参数，考察数值稳定性、耗时和过度阻尼。"}
 ---
 
 # Learning to Stabilize: A Policy-Based Approach to Physics Simulation Parameter Control

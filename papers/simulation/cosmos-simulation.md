@@ -14,6 +14,7 @@ cites: []
 secondary: "perception"
 simulation: "world"
 validation: ["sim"]
+simContribution: {"en": "The generator incorporates new control inputs during ongoing video simulation.", "zh": "将视频预测改为接受连续控制输入的交互过程。"}
 ---
 
 # Interactive World Simulation with Cosmos for Physical AI

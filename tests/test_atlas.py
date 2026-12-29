@@ -66,17 +66,37 @@ class Catalog(unittest.TestCase):
 
     def test_simulation(self):
         sim = [p for p in self.p if p.get("simulation")]
-        self.assertGreaterEqual(len(sim), 252)
-        self.assertEqual(len(build.SIMULATION), 8)
-        self.assertEqual({p["simulation"] for p in sim}, set(build.SIMULATION))
-        self.assertEqual({p["simulation"] for p in sim if p["grade"] in "SA"}, set(build.SIMULATION))
-        self.assertGreaterEqual(sum("rua" in p for p in sim), 186)
-        self.assertTrue(any("rua" not in p for p in sim))
-        self.assertTrue(any(p["area"] != "simulation" for p in sim))
-        self.assertEqual(self.p[self.ids["2611.18562"]]["simulation"], "transfer")
-        self.assertEqual(self.p[self.ids["2610.28585"]]["simulation"], "scene")
-        self.assertGreaterEqual(sum("simulation" in self.p[self.ids[c["id"]]]
-                                    for p in sim for c in p.get("comparisons", [])), 19)
+        primary = [p for p in sim if "simStudy" not in p]
+        self.assertEqual(len(build.SIMULATION), 9)
+        self.assertEqual({p["simulation"] for p in primary}, set(build.SIMULATION))
+        self.assertTrue(any("rua" in p for p in primary))
+        self.assertTrue(any("rua" not in p for p in primary))
+        self.assertTrue(any(p["area"] != "simulation" for p in primary))
+        # Project roles, primary area, and settings do not grant collection membership.
+        def row(key):
+            return self.p[self.ids[key]]
+        for key in ["2611.18562", "2107.04034", "2612.10332", "2609.36171",
+                    "2610.29161", "2606.06218", "2610.40799", "2607.04434"]:
+            self.assertNotIn("simulation", row(key), key)
+        self.assertIn("sim", row("2611.18562")["validation"])
+        self.assertEqual(row("2606.06218")["area"], "simulation")
+        for key, expected in {
+            "2610.28585": "scene", "2612.03411": "assets", "2612.29589": "calibration",
+            "mujoco": "physics", "2109.04027": "sensors", "2612.39173": "world",
+            "2511.04831": "platform", "2610.41857": "verification", "2405.05941": "validation"
+        }.items():
+            self.assertEqual(row(key)["simulation"], expected)
+            self.assertNotIn("simStudy", row(key))
+        self.assertIn("#A3.T3", row("2610.11248")["simStudy"])
+        self.assertEqual(row("2610.11248")["simulation"], "calibration")
+        for item in sim:
+            self.assertEqual(set(item["simContribution"]), {"en", "zh"})
+            if "simStudy" in item:
+                self.assertIn("#", item["simStudy"])
+                build.urlcheck(item["simStudy"])
+        pairs = [(p, row(c["id"])) for p in primary for c in p.get("comparisons", [])
+                 if row(c["id"]) in primary]
+        self.assertEqual({p["simulation"] for pair in pairs for p in pair}, set(build.SIMULATION))
         self.assertEqual(build.SIMULATION, self.data["simulationClusters"])
         self.assertEqual(build.FACETS, self.data["facets"])
         for p in self.p:
@@ -88,6 +108,20 @@ class Catalog(unittest.TestCase):
         for dim in build.FACETS.values():
             for _, _, tags in dim.values():
                 self.assertTrue(any(set(tags).intersection(p["tags"]) for p in self.p))
+
+    def test_simulation_evidence_required(self):
+        from unittest.mock import patch
+        path = ROOT / "papers" / "simulation" / "2610.28585.md"
+        source = path.read_text()
+        stripped = "".join(line for line in source.splitlines(True)
+                           if not line.startswith("simContribution: "))
+        with patch.object(pathlib.Path, "read_text", return_value=stripped):
+            with self.assertRaisesRegex(ValueError, "simulation contribution"):
+                build.load(path)
+        with patch.object(pathlib.Path, "read_text", return_value=source.replace(
+                'simulation: "scene"', 'simStudy: "https://arxiv.org/abs/2610.28585"')):
+            with self.assertRaisesRegex(ValueError, "missing simulation cluster"):
+                build.load(path)
 
     def test_doc_links(self):
         import re

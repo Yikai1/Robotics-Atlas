@@ -13,6 +13,7 @@ idea: {"en": "Reconstructing motion in Blender allows measured video trajectorie
 cites: []
 simulation: "scene"
 validation: ["sim"]
+simContribution: {"en": "Video tracks provide a reference for testing simulated motion and geometry in reconstructed scenes.", "zh": "将实拍运动与重建场景的仿真轨迹对齐，检验几何和动力学假设。"}
 ---
 
 # Video 2 Physics

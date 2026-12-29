@@ -11,7 +11,6 @@ track: "runtime"
 grade: "C"
 idea: {"en": "Links robots and simulators to cloud training so human corrections, supervised fine-tuning and reinforcement learning share one workflow.", "zh": "连接本地机器人、仿真器与云端训练集群，在同一流程中采集人工纠错并进行监督微调和强化学习。"}
 cites: []
-simulation: "world"
 ---
 
 # verl-vla

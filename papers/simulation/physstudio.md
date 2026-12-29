@@ -11,8 +11,9 @@ track: "physics"
 grade: "C"
 idea: {"en": "Runnable scenes let users vary materials and initial conditions to inspect motion under different physics animation methods.", "zh": "把不同物理动画算法放入可运行的实验场景，通过更换材料和初始条件观察物体运动变化。"}
 cites: []
-simulation: "physics"
+simulation: "platform"
 validation: ["sim"]
+simContribution: {"en": "Runnable physics experiments expose material and initial-state settings across algorithms.", "zh": "提供可以更换材料和初态的物理算法实验环境。"}
 ---
 
 # PhysStudio

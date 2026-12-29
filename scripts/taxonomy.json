@@ -240,91 +240,147 @@
   },
   "simulationClusters": {
     "scene": {
-      "name": "Real2Sim & Scene Reconstruction",
+      "name": "Real2Sim reconstruction",
+      "zh": "Real2Sim 场景重建",
+      "label": [
+        "Real2Sim",
+        "场景重建"
+      ],
       "question": [
-        "Can a reconstructed scene replay a real interaction?",
-        "重建的场景能重放真实操作吗？"
+        "Can a reconstructed scene replay what actually happened?",
+        "重建场景能复现真实交互吗？"
       ],
       "hint": [
-        "Start with the same recording and robot commands. Compare pose drift and contact timing after replay, then try a new camera view or a different grasp to expose geometry that the recording did not constrain.",
-        "用同一段录像和机器人指令回放，比较位姿漂移和首次接触时刻。再换个视角或抓法，检查原录像没有约束到的几何细节。"
+        "Replay the same commands. Compare drift at rest, first contact and object motion. A good image match alone leaves collision geometry untested.",
+        "先静置，再回放同一串指令。分别看物体漂移、首次接触时刻和受力后的运动。画面对齐后，仍要检查碰撞几何。"
       ]
     },
     "assets": {
-      "name": "Assets & Task Generation",
+      "name": "Assets & scene generation",
+      "zh": "可交互资产与场景生成",
+      "label": [
+        "Assets",
+        "资产生成"
+      ],
       "question": [
-        "Can the robot operate the generated object?",
-        "生成的物体能按任务要求操作吗？"
+        "Does the generated mechanism work?",
+        "生成的机构能按设计运动吗？"
       ],
       "hint": [
-        "For a drawer, test joint limits, collisions and handle reachability before retrying with a different layout. Count failures to load, unreachable starts and failed interactions separately.",
-        "以抽屉为例，先查关节限位、碰撞和把手可达性，再更换布局重试。分别统计加载失败、初始位置不可达和交互失败。"
-      ]
-    },
-    "physics": {
-      "name": "Physics, Contact & Touch",
-      "question": [
-        "What changes when the simulator takes a larger step?",
-        "增大仿真步长会丢失哪些接触细节？"
-      ],
-      "hint": [
-        "Replay identical pushes with several step sizes. Compare penetration, slip onset and measured force or tactile response at matched times. Report simulation speed separately from rendering throughput.",
-        "在几个步长下回放同一组推压动作，对齐时间后比较穿透深度、起滑时刻、接触力或触觉读数。分开报告物理仿真速度与渲染吞吐量。"
+        "Load the asset, sweep its joints and try a new contact point. For generated layouts, also check support, interpenetration and accessibility.",
+        "以抽屉为例，先检查关节轴、限位和碰撞体，再换个位置拉把手。生成整屋布局时还要检查支撑、穿透与可达性。"
       ]
     },
     "calibration": {
-      "name": "System ID & Calibration",
+      "name": "System ID & calibration",
+      "zh": "系统辨识与标定",
+      "label": [
+        "System ID",
+        "系统辨识"
+      ],
       "question": [
         "Which real measurements constrain the model?",
-        "哪些实测信号能区分不同的误差来源？"
+        "哪些实测信号能区分误差来源？"
       ],
       "hint": [
-        "Use different speeds and loads to separate friction, inertia and actuator delay. Reserve an unseen motion for checking both short-term predictions and drift over a full trajectory.",
-        "用不同速度和负载下的运动区分摩擦、惯量和执行器延迟。留出一组未参与辨识的动作，同时检查短时预测误差和整段轨迹漂移。"
+        "Vary speed and load to separate friction, inertia and actuator delay. Reserve unseen commands to measure drift as well as one-step error.",
+        "改变速度和负载来区分摩擦、惯量和执行器延迟。留出未参与辨识的指令，分别测单步预测误差与整段轨迹漂移。"
+      ]
+    },
+    "physics": {
+      "name": "Physics & contact solvers",
+      "zh": "物理建模与接触求解",
+      "label": [
+        "Physics",
+        "物理求解"
+      ],
+      "question": [
+        "How does the solver change the contact response?",
+        "求解器会怎样改变接触结果？"
+      ],
+      "hint": [
+        "Fix the initial state. Vary time step and solver tolerance separately. Measure penetration, slip onset, force and runtime at matched physical times.",
+        "固定初态，分别改变时间步长和求解容差。在相同物理时刻比较穿透深度、起滑、接触力和计算耗时。"
+      ]
+    },
+    "sensors": {
+      "name": "Sensor simulation & touch",
+      "zh": "传感器与触觉仿真",
+      "label": [
+        "Sensors",
+        "传感仿真"
+      ],
+      "question": [
+        "Does the sensor respond correctly to the same input?",
+        "相同物理输入能产生相符的传感器读数吗？"
+      ],
+      "hint": [
+        "Align the applied load and contact location. Compare deformation first, then the sensor image or signal. This separates contact error from imaging error.",
+        "对齐载荷和接触位置，先比形变，再比传感器图像或读数。这样能判断误差来自接触计算还是成像。"
       ]
     },
     "world": {
-      "name": "Simulators & World Models",
+      "name": "Learned & hybrid simulators",
+      "zh": "学习式与混合仿真",
+      "label": [
+        "Learned sim",
+        "学习式仿真"
+      ],
       "question": [
-        "Can a policy keep interacting with this environment?",
-        "策略能在这个环境里持续闭环执行吗？"
+        "Do different actions produce the right consequences?",
+        "改变动作后，模型能预测相应的后果吗？"
       ],
       "hint": [
-        "Restart from one state and vary the next action. Track whether observations, contacts and robot state stay consistent across steps. Compare completed rollouts per second at the same control rate.",
-        "从同一状态出发，只改下一步动作，逐步核对画面、接触和机器人状态能否保持一致。固定控制频率后，比较每秒能完成多少次完整试跑。"
+        "Branch from one state with different commands. Compare the robot response, object motion and drift over multiple steps. Repeat each command with several seeds.",
+        "从同一状态分别发出不同指令，检查机器人响应、物体运动和多步漂移。再固定指令只换采样种子，看成败预测是否反转。"
       ]
     },
-    "demos": {
-      "name": "Synthetic Data & Recovery",
+    "platform": {
+      "name": "Simulation platforms",
+      "zh": "仿真平台与运行机制",
+      "label": [
+        "Platforms",
+        "仿真平台"
+      ],
       "question": [
-        "Do synthetic demonstrations teach recovery?",
-        "仿真生成的示范能教会策略从错误中恢复吗？"
+        "What can the simulation runtime reproduce?",
+        "仿真平台能复现哪些执行条件？"
       ],
       "hint": [
-        "Compare clean demonstrations with trajectories repaired at the first deviation. Match the student and data budget, then test on new perturbations and record how often it finishes without a second intervention.",
-        "对比无失误示范与首次偏离后修复的轨迹。固定学生策略和数据量，再加入未见过的扰动，统计无需再次接管就能完成任务的比例。"
+        "Hold the scene, control rate and sensors fixed. Check state restoration, timing, memory use and closed-loop throughput, including rendering.",
+        "固定场景、控制频率和传感器。检查读档后能否继续同一轨迹，再核对时钟、显存与包含渲染的闭环吞吐量。"
       ]
     },
-    "transfer": {
-      "name": "Training & Sim2Real",
+    "verification": {
+      "name": "Simulation verification",
+      "zh": "仿真正确性检验",
+      "label": [
+        "Verification",
+        "正确性检验"
+      ],
       "question": [
-        "What survives the move from simulation to hardware?",
-        "仿真中习得的能力有多少能迁移到真机？"
+        "Can the check catch a deliberately broken simulation?",
+        "检验方法能识别刻意引入的错误吗？"
       ],
       "hint": [
-        "Check which simulator signals are available at deployment. Compare fixed and randomized environments under the same compute budget. Separate direct transfer from results after real-world tuning.",
-        "先列出部署时还能读到哪些仿真训练信号。固定算力预算，比较固定环境和随机化环境，再分别报告直接迁移和真机微调后的表现。"
+        "Disable one collision pair or invert a joint axis. Separate loading, stability, physical response and task scoring. Passing these checks alone gives no estimate of real-world accuracy.",
+        "试着关闭一对碰撞或反转一根关节轴。分开验证加载、稳定性、物理响应和判分。通过内部检查后，还要用实测数据评估误差。"
       ]
     },
     "validation": {
-      "name": "Simulation Evaluation",
+      "name": "Sim–real validation",
+      "zh": "仿真与实机一致性",
+      "label": [
+        "Sim–real",
+        "实机一致性"
+      ],
       "question": [
-        "Does success in simulation predict success on hardware?",
-        "仿真成绩能预测真机表现吗？"
+        "Does simulation predict hardware outcomes?",
+        "仿真能预测实机表现吗？"
       ],
       "hint": [
-        "Match initial states, clocks and scoring rules. Check whether the same trials succeed and whether the policy ranking agrees. Use repeated hardware runs to estimate how much variation is intrinsic to the task.",
-        "对齐起点、时钟和评分规则。先看同一轮试验的成败能否对上，再比较多种策略的排名。重复真机试验，估计任务本身的波动。"
+        "Match starts, clocks and commands. Distinguish replay error, per-trial agreement and policy ranking. Repeat hardware trials to estimate the baseline variability.",
+        "对齐起点、时钟和指令。把轨迹误差、逐次成败和策略排序分开报告。重复实机试验，估计任务本身的波动。"
       ]
     }
   },

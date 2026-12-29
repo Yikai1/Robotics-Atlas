@@ -14,6 +14,8 @@ trace: {"node": "dunk-test-audit", "depth": "L3", "url": "https://github.com/oni
 idea: {"en": "Compares benchmark rewards with actual ball passages through the hoop to identify misleading measures of robotic dunking.", "zh": "在机器人投篮任务中逐次核对得分和篮球真实穿筐事件，检查奖励是否会鼓励取巧动作。"}
 cites: []
 validation: ["sim"]
+simulation: "verification"
+simContribution: {"en": "Ball and rim trajectories reveal when a proximity rule credits a near miss as a basket.", "zh": "逐步跟踪篮球与篮筐的相对运动，检查距离判据是否误把靠近当作进球。"}
 ---
 
 # 100% on the dunk test, zero dunks: what robot success rates actually count

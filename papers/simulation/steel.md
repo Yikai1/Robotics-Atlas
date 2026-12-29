@@ -12,8 +12,9 @@ grade: "C"
 idea: {"en": "A Newton rigid-body solver batches dissimilar robots and tasks so heterogeneous simulations can advance together.", "zh": "让 Newton 刚体求解器在同一批次处理不同机器人和任务，使异构场景可以并行推进。"}
 cites: []
 secondary: "systems"
-simulation: "physics"
+simulation: "platform"
 validation: ["sim"]
+simContribution: {"en": "Batched GPU execution advances scenes with different embodiments and task structures together.", "zh": "让同一批 GPU 求解处理不同本体和任务，支持异构场景并行。"}
 ---
 
 # Steel: Scaling Simulation Across Robots, Tasks, and Worlds

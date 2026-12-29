@@ -54,7 +54,7 @@ def load(path):
         k, v = line.split(": ", 1)
         require(
             k
-            in "id name title date area topics source origin cites evidence report track secondary rua simulation validation grade idea trace comparisons".split()
+            in "id name title date area topics source origin cites evidence report track secondary rua simulation simContribution simStudy validation grade idea trace comparisons".split()
             and k not in p,
             (path, k),
         )
@@ -85,6 +85,14 @@ def load(path):
         require(p["rua"] in CLUSTERS, f"{path}: unknown RUA cluster")
     if "simulation" in p:
         require(p["simulation"] in SIMULATION, f"{path}: unknown Simulation cluster")
+        require(isinstance(p.get("simContribution"), dict), f"{path}: explain the simulation contribution")
+        require(set(p["simContribution"]) == {"en", "zh"}, f"{path}: bilingual simulation evidence required")
+        if "simStudy" in p:
+            require(isinstance(p["simStudy"], str), f"{path}: expected a simulation study URL")
+            urlcheck(p["simStudy"])
+            require(urlparse(p["simStudy"]).fragment, f"{path}: link to the specific simulation study")
+    else:
+        require("simStudy" not in p and "simContribution" not in p, f"{path}: missing simulation cluster")
     if "secondary" in p:
         require(
             p["secondary"] in AREAS and p["secondary"] != p["area"],
@@ -111,9 +119,13 @@ def load(path):
     idea = p.get("idea", {})
     require(set(idea) == {"zh", "en"}, f"{path}: requires English and Chinese ideas")
     require(isinstance(p.get("comparisons", []), list), path)
-    for pair in [idea, *p.get("comparisons", [])]:
-        if pair is not idea:
-            require(set(pair) == {"id", "zh", "en"}, f"{path}: invalid comparison")
+    contribution = p.get("simContribution")
+    if contribution:
+        require(all(contribution[k] != idea[k] for k in idea), f"{path}: give a specific simulation contribution")
+    for pair in p.get("comparisons", []):
+        require(set(pair) == {"id", "zh", "en"}, f"{path}: invalid comparison")
+    texts = [idea, contribution] if contribution else [idea]
+    for pair in texts + p.get("comparisons", []):
         for lang in ("en", "zh"):
             content = pair[lang]
             require(
@@ -162,7 +174,10 @@ def validate_taxonomy():
     for collection in (CLUSTERS, SIMULATION):
         for cluster in collection.values():
             require(cluster["name"].strip(), "Missing cluster name")
-            for key in ("question", "hint"):
+            if collection is SIMULATION:
+                require(cluster["zh"].strip(), "Missing Chinese simulation group")
+            fields = ("question", "hint", "label") if collection is SIMULATION else ("question", "hint")
+            for key in fields:
                 texts = cluster[key]
                 require(len(texts) == 2 and all(x.strip() for x in texts), key)
     for options in FACETS.values():
@@ -279,8 +294,10 @@ def main():
         "shortlisted,",
         sum(bool(p.get("rua")) for p in rows),
         "RUA collection records,",
-        sum(bool(p.get("simulation")) for p in rows),
-        "Simulation collection records",
+        sum("simulation" in p and "simStudy" not in p for p in rows),
+        "Simulation records plus",
+        sum("simStudy" in p for p in rows),
+        "optional studies",
     )
 
 

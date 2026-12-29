@@ -12,6 +12,7 @@ grade: "C"
 idea: {"en": "Python tools turn measured motion into estimates of dynamic parameters and geometric corrections for robots or human models.", "zh": "把实测运动数据接入 Python 工具，估计机器人或人体模型的动力学参数并校正几何误差。"}
 cites: []
 simulation: "calibration"
+simContribution: {"en": "The tool estimates dynamics parameters and geometry corrections that can be tested by replay.", "zh": "辨识可写入动力学模型的参数和几何校正量，供后续回放验证。"}
 ---
 
 # FIGAROH: A Python Toolbox for Dynamic Identification and Geometric Calibration of Robots and Humans

@@ -14,7 +14,6 @@ trace: {"node": "human2sim-persim", "depth": "L2", "url": "https://persimlabs.ai
 idea: {"en": "Human playing experience seeds simulated practice, and feedback from real performances helps calibrate the simulator.", "zh": "把人的弹奏经验迁入仿真练习，再用真机弹错的反馈校准仿真，逐轮改进机械手演奏。"}
 cites: []
 secondary: "control"
-simulation: "calibration"
 validation: ["sim", "hardware"]
 ---
 

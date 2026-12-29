@@ -13,6 +13,7 @@ idea: {"en": "Matching simulated responses to hardware recordings calibrates dyn
 cites: []
 simulation: "calibration"
 validation: ["sim"]
+simContribution: {"en": "Hardware logs provide target responses for fitting robot dynamics in a simulator.", "zh": "直接以真机记录和仿真响应的差异校准可复用的机器人动力学模型。"}
 ---
 
 # sim2real-robot-identification

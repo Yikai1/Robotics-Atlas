@@ -12,7 +12,8 @@ grade: "C"
 idea: {"en": "Shared task descriptions and learning interfaces let different training methods run the same robot tasks in Genesis.", "zh": "在 Genesis 上统一任务描述和学习接口，让同一套机器人任务能接入不同训练方法。"}
 cites: []
 secondary: "systems"
-simulation: "world"
+simulation: "platform"
+simContribution: {"en": "Reusable environment definitions allow different training interfaces to run the same simulated tasks.", "zh": "将可复用任务定义与训练算法分离，允许在同一环境中替换学习接口。"}
 ---
 
 # Eden: Embodied-AI Development Environments Nexus

@@ -14,7 +14,6 @@ grade: "B"
 rua: "sim"
 trace: {"node": "tensoraxiom", "depth": "L3", "url": "https://research.tensorworld.com/blog/tensoraxiom?lang=en#applications-industry-level-precision", "peer": "2612.29337"}
 idea: {"en": "A shared physics model transfers across tasks measured by errors in quantities such as bottle stress and fluid velocity.", "zh": "在多种物理任务上预训练共享模型，再用瓶身应力、流体速度等不同物理量的预测误差检验迁移。"}
-simulation: "physics"
 validation: ["sim"]
 ---
 

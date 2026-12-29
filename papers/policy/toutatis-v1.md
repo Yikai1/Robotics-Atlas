@@ -12,7 +12,6 @@ grade: "B"
 idea: {"en": "A task-specific world model learned from a few demonstrations supports off-policy reinforcement learning for more reliable execution.", "zh": "从少量人工示范学习任务专用的世界模型，再用离策略强化学习改善机器人反复执行同一任务的可靠性。"}
 cites: []
 secondary: "perception"
-simulation: "world"
 ---
 
 # Toutatis v1: A Physical AI Engine for 99%+ Reliability

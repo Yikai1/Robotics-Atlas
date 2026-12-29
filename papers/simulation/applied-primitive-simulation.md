@@ -15,6 +15,7 @@ idea: {"en": "Simplified engagement constraints accelerate training for threaded
 cites: []
 simulation: "physics"
 validation: ["sim"]
+simContribution: {"en": "Engagement constraints approximate threaded and geared contacts for comparison with detailed meshes.", "zh": "把螺纹或齿轮啮合抽象为约束，允许比较简化模型与细网格的接触行为。"}
 ---
 
 # Primitive Simulation Models Unleash Contact-Rich Reinforcement Learning

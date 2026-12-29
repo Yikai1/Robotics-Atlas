@@ -15,6 +15,7 @@ idea: {"en": "Compares paused and asynchronous simulation against physical trial
 cites: []
 simulation: "validation"
 validation: ["sim", "hardware"]
+simContribution: {"en": "Industrial hardware trials provide a common reference for paused and asynchronous simulations.", "zh": "把暂停和异步两种仿真结果同时对照工业任务的真机执行。"}
 ---
 
 # RoboDeploy-0: How do frontier VLAs, WAMs and LLMs compare on real industrial and data center tasks?

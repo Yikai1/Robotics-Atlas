@@ -11,8 +11,9 @@ track: "calibration"
 grade: "B"
 idea: {"en": "Real sensor responses calibrate simulated touch so a dexterous hand can reuse learned contact feedback on hardware.", "zh": "用真实传感器的受力响应标定仿真触觉模型，让机械手把仿真中学到的接触反馈用于真机。"}
 cites: []
-simulation: "physics"
+simulation: "sensors"
 validation: ["sim", "hardware"]
+simContribution: {"en": "Paired loads and sensor readings calibrate how simulated touch responds to force.", "zh": "用真实载荷与传感器读数标定虚拟触觉的受力响应。"}
 ---
 
 # Scaling Touch for Robot Dexterity through Simulation
