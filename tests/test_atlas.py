@@ -42,23 +42,65 @@ class Catalog(unittest.TestCase):
                 self.assertIn(self.ids[k], p["cites"])
                 build.urlcheck(u)
 
-    def test_focus(self):
-        for topic, minimum, arcs in [("RUA", 475, 1588), ("Locomotion RL", 46, 266)]:
-            selected = {i for i, p in enumerate(self.p) if topic in p["tags"]}
-            self.assertGreaterEqual(len(selected), minimum)
-            links = [
-                (i, j) for i in selected for j in self.p[i]["cites"] if j in selected
-            ]
-            self.assertGreaterEqual(len(links), arcs)
-            if topic == "Locomotion RL":
-                self.assertGreaterEqual(
-                    len(set(self.p[i]["tags"][0] for i in selected)), 11
-                )
-                self.assertGreaterEqual(
-                    sum(self.p[j]["id"] in self.p[i]["evidence"] for i, j in links), 266
-                )
-        self.assertIn("RUA", self.p[self.ids["2611.18562"]]["tags"])
-        self.assertIn("Locomotion RL", self.p[self.ids["2107.04034"]]["tags"])
+    def test_collections_and_roles(self):
+        # Roles overlap. The broader collection also has simulation and benchmark papers.
+        rua = [r for r in self.p if r.get("rua")]
+        self.assertGreaterEqual(len(rua), 917)
+        self.assertEqual({r["rua"] for r in rua}, set(build.CLUSTERS))
+        self.assertEqual(len(build.CLUSTERS), 9)
+        self.assertGreaterEqual(sum("RUA" in r["tags"] for r in rua), 527)
+        self.assertTrue(any({"RDA", "RUA"} <= set(r["tags"]) for r in rua))
+        self.assertTrue(any({"RDA", "RUA"}.isdisjoint(r["tags"]) for r in rua))
+        self.assertEqual(self.p[self.ids["2611.18562"]]["rua"], "control")
+        self.assertNotIn("rua", self.p[self.ids["2107.04034"]])
+        self.assertEqual(self.p[self.ids["2107.04034"]]["area"], "locomotion")
+        self.assertGreaterEqual(
+            sum(len(r["evidence"]) for r in self.p if r["area"] == "locomotion"), 266
+        )
+        for area, names in self.data["tracks"].items():
+            self.assertTrue(3 <= len(names) <= 4)
+            self.assertEqual(
+                set(names), {r["track"] for r in self.p if r["area"] == area}
+            )
+
+    def test_reading_priority_and_ideas(self):
+        self.assertEqual(set(r["grade"] for r in self.p), set("SABC"))
+        top = [p for p in self.p if p["grade"] in ("S", "A")]
+        self.assertLessEqual(len(top), build.SHORTLIST_LIMIT)
+        self.assertEqual(set(self.data["areas"]), {p["area"] for p in top})
+        for lang in ("zh", "en"):
+            self.assertEqual(len(self.p), len({p["idea"][lang] for p in self.p}))
+        for p in self.p:
+            self.assertNotEqual(p["idea"]["en"], p["title"])
+            self.assertRegex(p["idea"]["zh"], "[一-龥]")
+            self.assertNotRegex(p["idea"]["en"], "[一-龥]")
+            for tag in p["tags"]:
+                self.assertNotRegex(self.data["translations"][tag], "[一-龥]")
+
+    def test_comparisons_and_sources(self):
+        pairs = set()
+        for p in self.p:
+            if "trace" in p:
+                self.assertIn(p["trace"]["peer"], self.ids)
+                build.urlcheck(p["trace"]["url"])
+            for pair in p.get("comparisons", []):
+                self.assertIn(pair["id"], self.ids)
+                self.assertTrue(pair["en"] and pair["zh"])
+                key = frozenset([p["id"], pair["id"]])
+                self.assertEqual(len(key), 2)
+                self.assertNotIn(key, pairs)
+                pairs.add(key)
+        self.assertGreaterEqual(len(pairs), 32)
+        self.assertIn(frozenset(["2610.02459", "2611.18562"]), pairs)
+        self.assertIn("2209.07753", self.p[self.ids["2610.02459"]]["evidence"])
+
+    def test_source_parity(self):
+        rows = build.build_rows()
+        self.assertEqual(len(rows), len(self.p))
+        for row, compiled in zip(rows, self.p):
+            self.assertEqual(row, {key: compiled[key] for key in row})
+        self.assertEqual(build.CLUSTERS, self.data["clusters"])
+        self.assertEqual(build.TAGS, self.data["translations"])
 
     def test_no_private_data(self):
         for path in (ROOT / "docs").glob("*"):

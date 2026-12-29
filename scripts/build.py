@@ -5,18 +5,12 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-AREAS = {
-    "agent": "机器人智能体",
-    "simulation": "物理仿真与迁移",
-    "policy": "VLA 与策略学习",
-    "manipulation": "操作与灵巧手",
-    "locomotion": "运动与全身控制",
-    "control": "规划与控制",
-    "perception": "感知与世界模型",
-    "navigation": "导航与空间推理",
-    "evaluation": "评测与安全",
-    "systems": "系统与推理部署",
-}
+TAXONOMY = json.loads((ROOT / "scripts/taxonomy.json").read_text(encoding="utf-8"))
+AREAS = TAXONOMY["areas"]
+CLUSTERS = TAXONOMY["clusters"]
+TAGS = json.loads((ROOT / "scripts/tags.json").read_text(encoding="utf-8"))
+SHORTLIST_LIMIT = 100
+
 EXCLUDE = set(
     "a and of or to for with the without via in at from on by using as is are towards toward robot robots robotics robotic learning based task tasks agent agents an through language general generalist large model models via real world vision embodied environments policy policies simulation manipulation".split()
 )
@@ -58,7 +52,7 @@ def load(path):
         k, v = line.split(": ", 1)
         require(
             k
-            in "id name title date area topics source origin cites evidence report".split()
+            in "id name title date area topics source origin cites evidence report track rua grade idea trace comparisons".split()
             and k not in p,
             (path, k),
         )
@@ -79,6 +73,43 @@ def load(path):
         and len(set(p["topics"])) == len(p["topics"]),
         path,
     )
+    require(
+        all(t in TAGS for t in p["topics"]),
+        f"{path}: add missing translations to scripts/tags.json",
+    )
+    require(p.get("track") in AREAS[p["area"]]["tracks"], f"{path}: unknown subfield")
+    require(p.get("grade") in ("S", "A", "B", "C"), f"{path}: invalid priority")
+    if "rua" in p:
+        require(p["rua"] in CLUSTERS, f"{path}: unknown RUA cluster")
+    if "trace" in p:
+        trace = p["trace"]
+        require(
+            p["origin"] == "atlas-index"
+            and set(trace) == {"node", "depth", "url", "peer"},
+            path,
+        )
+        require(re.fullmatch(r"[a-zA-Z0-9_.-]+", trace["node"]), path)
+        require(trace["depth"] in ("L0", "L1", "L2", "L3", "L4"), path)
+        urlcheck(trace["url"])
+    idea = p.get("idea", {})
+    require(set(idea) == {"zh", "en"}, f"{path}: requires English and Chinese ideas")
+    require(isinstance(p.get("comparisons", []), list), path)
+    for pair in [idea, *p.get("comparisons", [])]:
+        if pair is not idea:
+            require(set(pair) == {"id", "zh", "en"}, f"{path}: invalid comparison")
+        for lang in ("en", "zh"):
+            content = pair[lang]
+            require(
+                isinstance(content, str)
+                and content.strip()
+                and "\n" not in content
+                and content != p["title"],
+                f"{path}: missing {lang} text",
+            )
+            require(
+                bool(re.search(r"[一-龥]", content)) == (lang == "zh"),
+                f"{path}: check {lang} language",
+            )
     if p.get("date"):
         val = p["date"]
         require(re.fullmatch(r"\d{4}(?:-\d\d(?:-\d\d)?)?", val), path)
@@ -103,8 +134,9 @@ def load(path):
             re.sub(r"v\d+$", "", p["source"].split("/abs/")[1].split("?")[0]) == key,
             path,
         )
-    m = re.search(r"^## 研究速览\s*\n(.+?)(?=\n## |\Z)", body, re.S | re.M)
-    p["note"] = m.group(1).strip() if m else ""
+    # Supplementary notes stay in the source record. The site always uses the
+    # independently written bilingual idea instead of truncating a reading note.
+    p["hasNotes"] = "## 补充笔记" in body
     p["path"] = path.relative_to(ROOT).as_posix()
     return p
 
@@ -120,7 +152,25 @@ def build_rows():
             )
             seen[val] = row["id"]
     index = {r["id"]: i for i, r in enumerate(rows)}
+    require(
+        sum(r["grade"] in ("S", "A") for r in rows) <= SHORTLIST_LIMIT,
+        "S + A budget exceeded. Review an existing selection before promoting a new one.",
+    )
+    pairs = set()
     for row in rows:
+        if "trace" in row:
+            peer = row["trace"]["peer"]
+            require(
+                peer in index and peer != row["id"], f"Invalid comparison peer {peer}"
+            )
+        for record in row.get("comparisons", []):
+            peer = record["id"]
+            key = tuple(sorted([row["id"], peer]))
+            require(
+                peer in index and peer != row["id"] and key not in pairs,
+                f"Invalid comparison {key}",
+            )
+            pairs.add(key)
         bad = set(row["cites"]) - index.keys()
         require(not bad, f"{row['id']} unknown references {bad}")
         row["cites"] = [index[k] for k in row["cites"]]
@@ -168,11 +218,14 @@ def related(rows):
 def main():
     rows = build_rows()
     related(rows)
-    repo = os.getenv("GITHUB_REPOSITORY", "")
+    repo = os.getenv("GITHUB_REPOSITORY", "Yikai1/Robotics-Atlas")
     if repo:
         require(re.fullmatch(r"[\w.-]+/[\w.-]+", repo), "invalid repository")
     data = dict(
-        groups=list(AREAS.values()),
+        groups=[v["name"] for v in AREAS.values()],
+        tracks={k: v["tracks"] for k, v in AREAS.items()},
+        clusters=CLUSTERS,
+        translations=TAGS,
         areas=list(AREAS),
         papers=rows,
         repo=repo,
@@ -190,8 +243,10 @@ def main():
         "records,",
         sum(len(p["cites"]) for p in rows),
         "citations,",
-        sum(bool(p["note"]) for p in rows),
-        "reading notes",
+        sum(p["grade"] in ("S", "A") for p in rows),
+        "shortlisted,",
+        sum(bool(p.get("rua")) for p in rows),
+        "RUA collection records",
     )
 
 

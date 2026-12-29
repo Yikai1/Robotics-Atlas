@@ -7,12 +7,16 @@ area: "simulation"
 topics: ["资产生成", "场景生成"]
 source: "https://huggingface.co/datasets/nvidia/simready-assets"
 origin: "public-source"
+track: "scene"
+grade: "C"
+idea: {"en": "Everyday and industrial objects are packaged as loadable USD assets for assembling robot manipulation scenes.", "zh": "把日用和工业物件整理成可直接加载的 USD 资产，便于组合不同机器人操作场景。"}
+cites: []
 ---
 
 # NVIDIA SimReady Assets
 
 [原始来源](https://huggingface.co/datasets/nvidia/simready-assets)
 
-## 研究速览
+## 补充笔记
 
 提供可载入仿真场景的 USD 资产，便于构造包含多种日常与工业物件的机器人任务。

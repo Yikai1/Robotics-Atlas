@@ -7,12 +7,16 @@ area: "perception"
 topics: ["世界模型", "视频生成", "视觉感知"]
 source: "https://research.nvidia.com/labs/cosmos-lab/cosmos-simulation/"
 origin: "public-source"
+track: "prediction"
+grade: "B"
+idea: {"en": "Post-training turns a video generator into an interactive simulator that updates its predictions as control commands arrive.", "zh": "对视频生成模型做后训练，让它在连续交互中根据新到的控制指令更新后续画面。"}
+cites: []
 ---
 
 # Interactive World Simulation with Cosmos for Physical AI
 
 [原始来源](https://research.nvidia.com/labs/cosmos-lab/cosmos-simulation/)
 
-## 研究速览
+## 补充笔记
 
 通过后训练把 Cosmos 生成模型转成可连续响应控制指令的场景预测器，支持交互式世界模拟。

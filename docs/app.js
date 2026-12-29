@@ -31,23 +31,12 @@ const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
-const { papers: P, groups: G, areas, repo } = window.ATLAS;
+const { papers: P, groups: G, areas, tracks, clusters, translations, repo, credit } = window.ATLAS;
 const baseURL = repo ? 'https://github.com/' + repo : '';
 if (baseURL) {
   $('repo').hidden = false;
   $('repo').href = baseURL;
 }
-const feature = { all: '全领域', rua: 'RUA', loco: 'Locomotion RL' };
-const inScope = (p, k) => k === 'all' || p.tags.includes(feature[k]);
-
-let topic = '',
-  topics = [],
-  fieldName = '';
-const qScope = () =>
-  Object.keys(feature).includes(new URLSearchParams(location.search).get('view'))
-    ? new URLSearchParams(location.search).get('view')
-    : 'all';
-
 const colors = [
   '#43dfc0',
   '#ffae67',
@@ -60,94 +49,179 @@ const colors = [
   '#f08170',
   '#70c2a2',
 ];
-const color = (g) => colors[g] || '#a2b0c4',
-  dot = (g) => `<i class="dot" style="--c:${color(g)}"></i>`,
-  num = (n) => n.toLocaleString('en-US');
+const color = (g) => colors[g % colors.length] || '#a2b0c4';
+const dot = (g) => `<i class="dot" style="--c:${color(g)}"></i>`;
+const num = (n) => n.toLocaleString('en-US');
 const normalize = (s) =>
   s
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[\s·:_.\-–/|｜]+/g, '');
+const lookup = new Map(P.map((p, i) => [p.id, i]));
+const home = lookup.get('2611.18562');
+const mobile = matchMedia('(max-width:760px)');
+const gradeOrder = ['S', 'A', 'B', 'C'];
+const bydate = (a, b) => P[b].date.localeCompare(P[a].date) || P[b].by.length - P[a].by.length;
+const pairs = [];
 P.forEach((p, i) => {
   p.i = i;
   p.by = [];
-  p.key = normalize([p.name, p.title, p.id, p.tags.join(' '), p.note, G[p.group], p.src].join(' '));
-  p.c = color(p.group);
+  p.pairs = [];
   p.ax = p.x;
   p.ay = p.y;
+  const keywords = [
+    p.id,
+    p.name,
+    p.title,
+    G[p.group],
+    p.src,
+    ...Object.values(p.idea),
+    ...p.tags,
+    ...p.tags.map((t) => translations[t]),
+    ...tracks[p.area][p.track],
+    clusters[p.rua]?.name,
+  ];
+  p.key = normalize(keywords.join(' '));
 });
-P.forEach((p) => p.cites.forEach((j) => P[j].by.push(p.i)));
-const bydate = (a, b) => P[b].date.localeCompare(P[a].date) || P[b].by.length - P[a].by.length;
+P.forEach((p) => {
+  p.cites.forEach((j) => P[j].by.push(p.i));
+  for (const item of p.comparisons || []) {
+    const q = P[lookup.get(item.id)];
+    const pair = { a: p.i, b: q.i, en: item.en, zh: item.zh };
+    pairs.push(pair);
+    p.pairs.push(pair);
+    q.pairs.push(pair);
+  }
+});
 P.forEach((p) => {
   p.cites.sort(bydate);
   p.by.sort(bydate);
-  p.radius = 1.65 + Math.min(6.7, Math.sqrt(p.by.length) * 0.82) + Math.min(1.15, p.cites.length * 0.12);
+  p.radius = 2.15 + Math.min(6.5, Math.sqrt(p.by.length) * 0.8) + Math.min(1, p.cites.length * 0.09);
 });
-const home = P.findIndex((p) => p.id === '2611.18562'),
-  mobile = matchMedia('(max-width:760px)');
-let fav;
+let fav = new Set();
 try {
-  fav = new Set(JSON.parse(localStorage.getItem('robotics-atlas:favorites') || '[]'));
-} catch {
-  fav = new Set();
-}
-let screenMode = 'graph',
+  const ids = JSON.parse(localStorage.getItem('robotics-atlas:favorites') || '[]');
+  fav = new Set(ids.filter((id) => lookup.has(id)));
+} catch {}
+let lang = 'en',
+  screenMode = 'graph',
   group = -1,
-  scope = qScope(),
+  scope = 'all',
+  grade = 'SA',
+  role = '',
+  topic = '',
+  track = '',
+  cluster = '',
+  mode = 'cites',
   selected = home,
   drawer = !mobile.matches,
   rel = 'by',
-  mode = 'cites',
   visible = [],
   visibleSet = new Set(),
   edges = [],
   lastList = '',
   popIdx = -1,
   matches = [],
+  fieldName = '',
   tm;
-const paperFromHash = () => P.findIndex((p) => '#' + p.id === location.hash);
-let inbound = paperFromHash();
-if (inbound < 0 && scope === 'loco') selected = P.findIndex((p) => p.name === 'RMA');
-if (inbound >= 0) {
-  selected = inbound;
-  drawer = true;
-  if (!inScope(P[selected], scope)) scope = 'all';
+const t = (en, zh) => (lang === 'zh' ? zh : en);
+const local = (pair) => t(...pair);
+const tag = (tg) => t(translations[tg], tg);
+const gradeText = () => ({
+  S: t('Direction-setting', '值得改变研究路线'),
+  A: t('Read first', '优先阅读'),
+  B: t('Specialist reference', '专项参考'),
+  C: t('Background', '背景资料'),
+});
+const badge = (p) => `<span class="grade grade-${p.grade}" title="${gradeText()[p.grade]}">${p.grade}</span>`;
+const external = (url, txt) => `<a href="${esc(url)}" target="_blank" rel="noopener">${txt}</a>`;
+const paperFromHash = () => lookup.get(location.hash.slice(1)) ?? -1;
+const inGrade = (p) => grade === 'all' || grade.includes(p.grade);
+const inRole = (p) =>
+  !role ||
+  (role === 'both'
+    ? p.tags.includes('RUA') && p.tags.includes('RDA')
+    : role === 'context'
+      ? !p.tags.includes('RUA') && !p.tags.includes('RDA')
+      : p.tags.includes(role));
+const inScope = (p) => scope === 'all' || !!p.rua;
+const inSection = (p) =>
+  inScope(p) &&
+  inRole(p) &&
+  (group < 0 || p.group === group) &&
+  (!topic || p.tags.includes(topic)) &&
+  (!cluster || p.rua === cluster) &&
+  (!track || p.track === track);
+const shown = (p) => inSection(p) && inGrade(p) && (screenMode !== 'star' || fav.has(p.id));
+const isCompare = () => screenMode === 'compare';
+function translate() {
+  document.documentElement.lang = t('en', 'zh-CN');
+  document.title = t('Robotics Atlas · Research map', 'Robotics Atlas · 机器人研究图谱');
+  for (const e of document.querySelectorAll('[data-zh]')) {
+    e.dataset.en ??= e.textContent;
+    e.textContent = t(e.dataset.en, e.dataset.zh);
+  }
+  for (const e of document.querySelectorAll('[data-label]')) {
+    e.dataset.original ??= e.getAttribute('aria-label');
+    e.setAttribute('aria-label', t(e.dataset.original, e.dataset.label));
+    if (e.tagName === 'BUTTON') e.title = e.getAttribute('aria-label');
+  }
+  $('language').textContent = t('中文', 'EN');
+  $('language').lang = t('zh-CN', 'en');
+  $('language').title = t('切换到中文', 'Switch to English');
+  $('search').placeholder = t('Search papers, ideas or IDs', '搜索论文、方法或编号');
+  $('aboutText').innerHTML =
+    `<p>${t('Start with S + A. Priorities help decide what to read and do not measure citation impact or experimental reliability.', '默认显示 S + A。分级用于安排阅读顺序，不能代替被引量或实验可信度。')}</p>
+ <div class="scale">${gradeOrder.map((g) => `<span>${badge({ grade: g })} ${gradeText()[g]}</span>`).join('')}</div>
+ <p>${t('The RUA collection includes runtime robot use (RUA), skill and tool development (RDA), and supporting research. One paper can have both roles. Each paper has a single primary cluster.', 'RUA 专题覆盖运行时操控机器人（RUA）、开发技能与工具（RDA）和相关基础研究。一项工作可以同时承担两种角色，在专题内只归入一个主类。')}</p>
+ <p>${t('Solid links trace citations. Dashed links reflect tags, title words and shared references. Node size reflects citations within this catalog. Rings mark S papers. Saved items stay in this browser.', '实线表示引用，虚线根据标签、标题词和共同参考文献计算相似性。节点大小反映库内被引数，外环标记 S 级。收藏仅保存在当前浏览器。')}</p>
+ <p>${external(credit, 'Robot-Agent-Atlas')} ${t('provides the reference index, initial priorities and evidence pointers for matched entries (29 Dec 2026). Its review depth describes checks by the source reviewers. The bilingual ideas and comparisons here are editorial summaries.', '提供匹配条目的书目、初始分级和证据定位（2026 年 12 月 29 日）。复核深度指原项目的核查范围。本站另行撰写了中英文要点和方法对照。')}</p>
+ ${baseURL ? `<p>${external(baseURL + '/blob/main/SOURCES.md', t('Sources and methods', '来源与方法'))} · ${external(baseURL + '/blob/main/guides/rua' + t('', '-zh') + '.md', t('RUA reading guide', 'RUA 阅读指南'))}</p>` : ''}`;
 }
 function saveBtn(p) {
-  let active = fav.has(p.id),
-    a = active ? '取消收藏' : '收藏';
+  const active = fav.has(p.id),
+    a = active ? t('Remove bookmark', '取消收藏') : t('Save paper', '收藏');
   return `<button class="icon save ${active ? 'saved' : ''}" data-star="${p.i}" aria-pressed="${active}" title="${a}" aria-label="${a}">${icon('bookmark')}</button>`;
 }
 function entry(p, description = '', cls = '') {
-  return `<button class="entry ${cls}" data-go="${p.i}">${dot(p.group)}<span class="body"><strong>${esc(p.name)}</strong><small>${esc(description || p.title)}</small></span><time>${esc(p.date.replaceAll('-', '.'))}</time></button>`;
+  return `<button class="entry ${cls}" data-go="${p.i}" title="${esc(p.title)}">${badge(p)}<span class="body"><strong>${esc(p.name)}</strong><small>${esc(description || p.idea[lang])}</small></span><time>${esc(p.date.replaceAll('-', '.'))}</time></button>`;
 }
 function toast(s) {
   $('toast').textContent = s;
   $('toast').hidden = false;
   clearTimeout(tm);
-  tm = setTimeout(() => ($('toast').hidden = true), 2100);
+  tm = setTimeout(() => ($('toast').hidden = true), 2300);
 }
 function mark(i) {
   const k = P[i].id;
+  if (screenMode !== 'list') lastList = '';
   if (fav.has(k)) fav.delete(k);
   else fav.add(k);
   try {
     localStorage.setItem('robotics-atlas:favorites', JSON.stringify([...fav]));
-    toast(fav.has(k) ? '已收藏到当前浏览器' : '已取消收藏');
+    toast(
+      fav.has(k) ? t('Saved in this browser', '已收藏到当前浏览器') : t('Bookmark removed', '已取消收藏'),
+    );
   } catch {
-    toast('浏览器无法保存，收藏仅本次有效');
+    toast(t('Saved for this session only', '收藏仅本次有效'));
   }
-  if (screenMode === 'star') refresh();
-  else {
+  if (screenMode === 'star') {
+    refresh();
+    remember();
+  } else {
     $('nFav').textContent = fav.size || '';
     document.querySelectorAll('[data-star="' + i + '"]').forEach((e) => (e.outerHTML = saveBtn(P[i])));
   }
 }
 function applyTab() {
   const p = P[selected];
-  if (!p) return;
-  const tabs = { by: '引用它', cites: '参考文献', near: '相似' };
+  if (!p || !$('tabs')) return;
+  const tabs = {
+    by: t('Cited by', '引用它'),
+    cites: t('References', '参考文献'),
+    near: t('Similar', '相似'),
+  };
   $('tabs').innerHTML = Object.keys(tabs)
     .map(
       (k) =>
@@ -159,17 +233,39 @@ function applyTab() {
       .map((i) => {
         const q = P[i],
           url = rel === 'by' ? q.evidence[p.id] : rel === 'cites' ? p.evidence[q.id] : '';
-        const basis = rel === 'near' ? p.tags.filter((t) => q.tags.includes(t)).join(' · ') : q.title;
-        return (
-          '<div class="refrow">' +
-          entry(q, basis || q.title) +
-          (url
-            ? `<a class="proof" title="查看原文的引用位置" aria-label="查看 ${esc(q.name)} 的引用位置" target="_blank" rel="noopener" href="${esc(url)}">${icon('link')}</a>`
-            : '') +
-          '</div>'
-        );
+        const title = t('Citation in original source', '查看原文的引用位置');
+        return `<div class="refrow">${entry(q)}${url ? external(url, `<span class="proof" title="${title}" aria-label="${title}">${icon('link')}</span>`) : ''}</div>`;
       })
-      .join('') || '<p>暂未收录此类关系，可切到「相似」查看相关工作。</p>';
+      .join('') ||
+    `<p>${t('No links of this type yet. Try Similar.', '暂未收录此类关系，可切到「相似」查看相关工作。')}</p>`;
+}
+const paperLink = (i) => `<button class="paperLink" data-go="${i}">${esc(P[i].name)}</button>`;
+function context(p) {
+  const trace = p.trace;
+  const peer = trace ? lookup.get(trace.peer) : undefined;
+  const note = p.pairs
+    .map((pair) => {
+      const j = pair.a === p.i ? pair.b : pair.a;
+      return `<div class="comparison">${paperLink(j)}<p>${esc(pair[lang])}</p></div>`;
+    })
+    .join('');
+  const depths = {
+    L0: t('Index', '索引'),
+    L1: t('Abstract', '摘要'),
+    L2: t('Paper & setup', '论文与实验条件'),
+    L3: t('Code or data', '代码或数据'),
+    L4: t('Independent check', '独立复核'),
+  };
+  const links = trace
+    ? `<div class="evidence">${external(trace.url, t('Source passage ↗', '原文定位 ↗'))}
+ ${external('https://lylechan42.github.io/Robot-Agent-Atlas/' + t('', 'research-graph-zh.html') + '?section=library&paper=' + encodeURIComponent(trace.node), t('Upstream review', '上游评析') + ' · ' + trace.depth + ' ↗')}
+ <small>${t('Source review depth', '上游复核深度')} · ${depths[trace.depth]}</small></div>`
+    : '';
+  const peerLine =
+    peer !== undefined && !p.pairs.some((x) => x.a === peer || x.b === peer)
+      ? `<div class="peer">${t('Compare with', '可对照')} ${paperLink(peer)}</div>`
+      : '';
+  return `${links}${note ? `<details class="compareBox" ${isCompare() ? 'open' : ''}><summary>${t('Method comparisons', '方法对照')} · ${p.pairs.length}</summary>${note}</details>` : ''}${peerLine}`;
 }
 function detail() {
   const p = P[selected],
@@ -180,27 +276,38 @@ function detail() {
   if (!p) return;
   if (!$('mini').hidden)
     $('mini').innerHTML =
-      dot(p.group) +
-      `<span class="body"><strong>${esc(p.name)}</strong><small>${esc(p.title)}</small></span><small>查看详情</small>`;
+      badge(p) +
+      `<span class="body"><strong>${esc(p.name)}</strong><small>${esc(p.idea[lang])}</small></span><small>${t('Details', '查看详情')}</small>`;
   if (!open) return;
   const meta = p.date.replaceAll('-', '.');
   const record = baseURL ? baseURL + '/blob/main/' + p.path : '';
-  const refurl = p.id.match(/^\d{4}\.\d+$/) ? 'arXiv ' + p.id : '原始来源';
+  const isArxiv = /^\d{4}\.\d+$/.test(p.id);
+  const share = t('Copy link', '复制链接'),
+    close = t('Close', '关闭');
+  const family = p.rua && scope === 'rua' ? clusters[p.rua].name : G[p.group];
+  const hint = p.rua && scope === 'rua' ? clusters[p.rua] : null;
   $('detail').innerHTML =
-    `<div class="row dtop"><div class="type" style="--c:${p.c}">${dot(p.group)}<span>${esc(G[p.group])}</span></div>${saveBtn(p)}<button class="icon" id="share" aria-label="复制当前链接" title="复制当前链接">${icon('link')}</button><button class="icon" id="closeDetail" title="关闭" aria-label="关闭">${icon('x')}</button></div>
- <h2>${esc(p.name)}</h2>${p.title !== p.name ? `<p class="title" lang="en">${esc(p.title)}</p>` : ''}
- <div class="meta">${meta ? '<span>' + esc(meta) + '</span>' : ''}<span>${esc(refurl)}</span><span>${p.note ? '含简述' : '索引'}</span></div>
- <div class="actions"><a target="_blank" rel="noopener" href="${esc(p.src)}">${icon('file')}${p.src.startsWith('https://arxiv.org/') ? '阅读论文' : '原始来源'}</a>${record ? `<a target="_blank" rel="noopener" href="${esc(record)}">${icon('repo')}研究记录</a>` : ''}</div>
- ${p.note ? `<p class="summary">${esc(p.note)}</p>` : ''}
- <div class="tags">${p.tags.map((t) => `<button class="tag ${t === topic ? 'active' : ''}" title="查看同主题研究" data-topic="${esc(t)}">${esc(t)}</button>`).join('')}${p.report ? `<a class="tag" target="_blank" rel="noopener" href="${esc(p.report)}">技术报告</a>` : ''}</div>
- <div class="relation"><div class="row"><h3>关联论文</h3>${screenMode !== 'graph' ? '<button id="locate" style="color:var(--blue)">' + icon('network') + '图谱定位</button>' : ''}</div><div class="tabs" id="tabs"></div><div id="related"></div></div>`;
+    `<div class="row dtop"><div class="type" style="--c:${p.c}">${dot(p.tint)}<span title="${esc(family)}">${esc(family)}</span></div>${saveBtn(p)}<button class="icon" id="share" aria-label="${share}" title="${share}">${icon('link')}</button><button class="icon" id="closeDetail" title="${close}" aria-label="${close}">${icon('x')}</button></div>
+ <h2>${esc(p.name)}</h2>${p.name === p.title ? '' : `<p class="title" lang="en">${esc(p.title)}</p>`}
+ <div class="meta">${badge(p)}${meta ? `<span>${esc(meta)}</span>` : ''}${isArxiv ? `<span>arXiv ${p.id}</span>` : ''}</div>
+ <h3 class="kicker">${t('Core idea', '核心思路')}</h3><p class="summary">${esc(p.idea[lang])}</p>
+ <div class="actions">${external(p.src, icon('file') + (isArxiv ? t('Read paper', '阅读论文') : t('Source', '原始来源')))}${record ? external(record, icon('repo') + t('Record', '研究记录')) : ''}</div>
+ ${context(p)}
+ <div class="tags"><button class="tag route" data-route="${p.i}">${esc(local(tracks[p.area][p.track]))}</button>${p.tags
+   .filter((k) => k !== 'Locomotion RL')
+   .map(
+     (k) =>
+       `<button class="tag ${topic === k ? 'active' : ''}" data-topic="${esc(k)}">${esc(tag(k))}</button>`,
+   )
+   .join('')}${p.report ? external(p.report, t('Report', '技术报告')) : ''}</div>
+ ${hint ? `<details class="guidance"><summary>${esc(local(hint.question))}</summary><p>${esc(local(hint.hint))}</p></details>` : ''}
+ <div class="relation"><div class="row"><h3>${t('Related work', '关联论文')}</h3>${screenMode !== 'graph' ? `<button id="locate">${icon('network')}${t('Map', '图谱定位')}</button>` : ''}</div><div class="tabs" id="tabs"></div><div id="related"></div></div>`;
   $('detail').scrollTop = 0;
   applyTab();
 }
 function autoRel() {
-  let p = P[selected];
-  rel =
-    !p || p.group < 0 || mode === 'near' ? 'near' : p.by.length ? 'by' : p.cites.length ? 'cites' : 'near';
+  const p = P[selected];
+  rel = !p || mode === 'near' ? 'near' : p.by.length ? 'by' : p.cites.length ? 'cites' : 'near';
 }
 function targetInFrame(i) {
   const p = P[i];
@@ -209,9 +316,20 @@ function targetInFrame(i) {
 function permalink() {
   const u = new URL(location.href);
   u.search = '';
-  if (scope !== 'all') u.searchParams.set('view', scope);
-  if (group >= 0) u.searchParams.set('area', areas[group]);
-  if (topic) u.searchParams.set('topic', topic);
+  for (const [k, v] of Object.entries({
+    lang: lang === 'zh' ? lang : '',
+    view: scope !== 'all' ? scope : '',
+    section: screenMode !== 'graph' ? screenMode : '',
+    priority: grade !== 'SA' || screenMode === 'star' || isCompare() ? grade : '',
+    area: areas[group],
+    track,
+    cluster,
+    role,
+    topic,
+    mode: mode !== 'cites' ? mode : '',
+    sort: $('sort').value !== 'grade' ? $('sort').value : '',
+  }))
+    if (v) u.searchParams.set(k, v);
   u.hash = P[selected]?.id || '';
   return u;
 }
@@ -221,252 +339,334 @@ function remember(push = false) {
     if (location.href !== u.href) history[push ? 'pushState' : 'replaceState'](null, '', u.href);
   } catch {}
 }
+function clearSection() {
+  group = -1;
+  topic = track = cluster = role = '';
+  scope = 'all';
+}
+function reveal(p) {
+  if (!inSection(p)) {
+    topic = track = cluster = role = '';
+    group = -1;
+    if (!inScope(p)) scope = 'all';
+  }
+  if (!inGrade(p)) grade = 'all';
+  if (screenMode === 'star' && !fav.has(p.id)) screenMode = 'list';
+  if (isCompare() && !p.pairs.length) screenMode = 'list';
+}
+function readRoute() {
+  const q = new URLSearchParams(location.search);
+  clearSection();
+  lang = q.get('lang') === 'zh' ? 'zh' : 'en';
+  scope = q.get('view') === 'rua' ? 'rua' : 'all';
+  screenMode = ['list', 'star', 'compare'].includes(q.get('section')) ? q.get('section') : 'graph';
+  grade = ['SA', ...gradeOrder, 'all'].includes(q.get('priority'))
+    ? q.get('priority')
+    : screenMode === 'star' || isCompare()
+      ? 'all'
+      : 'SA';
+  mode = q.get('mode') === 'near' ? 'near' : 'cites';
+  if (scope === 'rua') {
+    if (Object.hasOwn(clusters, q.get('cluster'))) cluster = q.get('cluster');
+    if (['RUA', 'RDA', 'both', 'context'].includes(q.get('role'))) role = q.get('role');
+  } else {
+    group = areas.indexOf(q.get('area'));
+    // Legacy links now open the regular area.
+    if (q.get('view') === 'loco') {
+      group = areas.indexOf('locomotion');
+      grade = 'all';
+    }
+    if (group >= 0 && Object.hasOwn(tracks[areas[group]], q.get('track'))) track = q.get('track');
+  }
+  if (Object.hasOwn(translations, q.get('topic'))) topic = q.get('topic');
+  $('sort').value = ['refs', 'name', 'date'].includes(q.get('sort')) ? q.get('sort') : 'grade';
+  const i = paperFromHash();
+  selected = i >= 0 ? i : home;
+  drawer = i >= 0 || !mobile.matches;
+  if (i >= 0) reveal(P[i]);
+  translate();
+  autoRel();
+}
 function go(i, clear = false) {
   const p = P[i];
   if (!p) return;
-  if (!visibleSet.has(i)) {
-    group = -1;
-    topic = '';
-    if (!inScope(p, scope)) scope = 'all';
-    if (screenMode === 'star' && !fav.has(p.id)) screenMode = 'list';
-  }
+  const changedGrade = !inGrade(p);
+  const fitView = clear || !visibleSet.has(i) || !targetInFrame(i);
+  reveal(p);
   selected = i;
   drawer = true;
   autoRel();
-  refresh(clear || $('focus').checked || !visibleSet.has(i) || !targetInFrame(i));
+  refresh(fitView);
   remember(true);
+  if (changedGrade) toast(t('Showing all priorities to open this paper', '已展开全部级别以查看该论文'));
   closeSearch();
 }
 function navigate(next) {
-  screenMode = next;
-  $('focus').checked = false;
-  drawer = !mobile.matches;
-  if (next === 'star') {
-    scope = 'all';
-    group = -1;
-    topic = '';
+  if (next === 'star' || next === 'compare') {
+    clearSection();
+    grade = 'all';
   }
+  screenMode = next;
+  drawer = !mobile.matches;
   if (!P[selected]) selected = home;
   autoRel();
   refresh(true);
-  remember();
+  remember(true);
 }
-function reset() {
-  scope = 'all';
-  group = -1;
-  topic = '';
-  $('focus').checked = false;
-  $('labels').checked = true;
+function reset(full = false) {
+  clearSection();
+  grade = full || isCompare() || screenMode === 'star' ? 'all' : 'SA';
   mode = 'cites';
+  $('labels').checked = true;
+  $('sort').value = 'grade';
   selected = home;
   autoRel();
   refresh(true);
   remember();
 }
-function readRoute() {
-  let q = new URLSearchParams(location.search);
-  group = areas.indexOf(q.get('area'));
-  topic = q.get('topic') || '';
-  if (topic && !P.some((p) => p.tags.includes(topic))) topic = '';
+function tint(p) {
+  if (scope === 'rua') return Object.keys(clusters).indexOf(p.rua);
+  if (group >= 0) return Object.keys(tracks[areas[group]]).indexOf(p.track);
+  return p.group;
 }
-readRoute();
-// Separate local layouts by the primary method, while keeping all secondary labels filterable.
 function arrange() {
+  const buckets = new Map();
   for (const p of visible) {
+    p.tint = tint(p);
+    p.c = color(p.tint);
     p.x = p.ax;
     p.y = p.ay;
-    p.c = color(p.group);
+    if (!buckets.has(p.tint)) buckets.set(p.tint, []);
+    buckets.get(p.tint).push(p);
   }
-  if (scope === 'all' && group < 0 && !topic) return;
-  const n = visible.length;
-  if (n < 2) return;
-  const queues = new Map();
-  for (const p of visible) {
-    const key = p.tags.find((t) => t !== feature[scope] && t !== topic) || G[p.group];
-    if (!queues.has(key)) queues.set(key, []);
-    queues.get(key).push(p);
-  }
-  const parts = [...queues.entries()].sort((a, b) => b[1].length - a[1].length);
-  const order = parts.flatMap(([key, set]) => set.sort((a, b) => b.by.length - a.by.length));
-  // Cluster consecutive items into contiguous sectors by annular depth.
-  let offset = 0;
-  for (const [key, set] of parts) {
-    const size = set.length,
-      seg = (2 * Math.PI * size) / n,
-      start = (2 * Math.PI * offset) / n,
-      rank = topics.indexOf(key);
-    set.forEach((p, i) => {
-      if (rank >= 0) p.c = color(rank % colors.length);
-      let r = Math.sqrt((i + 0.8) / (size + 0.35)),
-        theta = start + seg * (0.05 + 0.9 * ((i * 0.618034 + 0.36) % 1));
-      if (size <= 3) r = 0.75 + 0.08 * i;
-      p.x = 0.5 + 0.5 * r * Math.cos(theta);
-      p.y = 0.5 + 0.5 * r * Math.sin(theta);
+  if (scope === 'all' && group < 0 && !topic && screenMode !== 'star') return;
+  // Give each primary class a single, stable region. Technical tags never split a region.
+  const parts = [...buckets].sort(([x], [y]) => x - y);
+  const cols = Math.ceil(Math.sqrt(parts.length));
+  const largest = Math.max(...parts.map(([, ps]) => ps.length));
+  parts.forEach(([, ps], i) => {
+    const row = Math.floor(i / cols),
+      n = ps.length;
+    const x = (i % cols) + (cols - Math.min(cols, parts.length - row * cols)) * 0.5;
+    const y = row + (i % 2 === 1 ? 0.075 : 0);
+    ps.sort((a, b) => priority(b) - priority(a));
+    ps.forEach((p, j) => {
+      const a = j * 2.39996 + i * 1.9,
+        r = n === 1 ? 0 : (0.19 + 0.27 * Math.sqrt(n / largest)) * Math.sqrt((j + 0.07) / n);
+      p.x = x + r * Math.cos(a);
+      p.y = y + r * Math.sin(a);
     });
-    offset += size;
-  }
-  if (n <= 15)
-    order.forEach((p, i) => {
-      let a = (i * 2 * Math.PI) / n;
-      p.x = 0.5 + 0.45 * Math.cos(a);
-      p.y = 0.5 + 0.45 * Math.sin(a);
-    });
+  });
 }
 function filterPanel(show) {
   $('sidebar').classList.toggle('show', show);
   $('shade').hidden = !show;
 }
-function refresh(fitView = false) {
-  const graph = screenMode === 'graph',
-    stars = screenMode === 'star';
-  const base = P.filter((p) => !stars || fav.has(p.id));
-  const filtered = base.filter((p) => inScope(p, scope));
-  const within = filtered.filter((p) => group === -1 || p.group === group);
-  const facets = new Map();
-  for (const p of within)
-    for (const k of p.tags) if (k !== feature[scope]) facets.set(k, (facets.get(k) || 0) + 1);
-  const priorityTopic = [
-    'Harness 编排',
-    '模型后训练',
-    '直接控制',
-    '代码即策略',
-    '自我改进',
-    '技能库',
-    '记忆检索',
-    '失败恢复',
-    '实时交互',
-  ];
-  topics = [...facets.keys()].sort((a, b) => facets.get(b) - facets.get(a));
-  if (scope === 'loco')
-    topics = [
-      ...new Set(within.map((p) => p.tags[0])),
-      ...topics.filter((t) => !within.some((p) => p.tags[0] === t)),
-    ];
-  if (scope === 'rua')
-    topics = [
-      ...priorityTopic.filter((t) => facets.has(t)),
-      ...topics.filter((t) => !priorityTopic.includes(t)),
-    ];
-  const drill = scope !== 'all' || group >= 0 || topic !== '';
+function filters(base) {
+  const rua = scope === 'rua';
+  const all = base.filter(inScope);
+  const candidates = all.filter(inRole);
   $('scope').innerHTML = [
-    ['all', 'stack'],
-    ['rua', 'network'],
-    ['loco', 'spark'],
+    ['all', 'stack', t('All research', '全领域')],
+    ['rua', 'network', t('RUA collection', 'RUA 专题')],
   ]
     .map(
-      ([s, ic]) =>
-        `<button class="${s === scope ? 'on' : ''}" data-scope="${s}">${icon(ic)}${feature[s]}<small>${num(base.filter((p) => inScope(p, s)).length)}</small></button>`,
+      ([s, ic, label]) =>
+        `<button class="${s === scope ? 'on' : ''}" data-scope="${s}">${icon(ic)}${label}<small>${num(s === 'all' ? base.length : base.filter((p) => p.rua).length)}</small></button>`,
     )
     .join('');
-  $('field').textContent = drill ? '细分主题 · 可交叉' : '研究方向';
-  $('groups').innerHTML = drill
-    ? `<button data-reset-topic="yes" class="${topic ? '' : 'on'}">${icon('all')}${group >= 0 ? G[group] : '全部专题论文'}<small>${within.length}</small></button>`
-    : G.map(
-        (g, i) =>
-          `<button data-group="${i}">${dot(i)}${g}<small>${filtered.filter((p) => p.group === i).length}</small></button>`,
-      ).join('');
-  $('topics').innerHTML = drill
-    ? topics
-        .map(
-          (k, i) =>
-            `<button class="${topic === k ? 'on' : ''}" data-topic="${esc(k)}">${dot(i % colors.length)}<span>${esc(k)}</span><small>${facets.get(k)}</small></button>`,
+  $('role').hidden = !rua;
+  $('role').value = role;
+  const filtered = candidates.filter(inGrade);
+  const section = candidates.filter(inSection);
+  const options = ['SA', 'all', 'S', 'A', 'B', 'C'];
+  const counts = Object.fromEntries(
+    options.map((g) => [g, section.filter((p) => g === 'all' || g.includes(p.grade)).length]),
+  );
+  $('grades').innerHTML = options
+    .map(
+      (g) =>
+        `<button class="${g === grade ? 'on' : ''}" data-grade="${g}" aria-pressed="${g === grade}" title="${gradeText()[g] || t('Reading priority', '阅读优先级')}">${g === 'all' ? t('All', '全部') : g === 'SA' ? 'S + A' : g}<small>${num(counts[g])}</small></button>`,
+    )
+    .join('');
+  const button = (kind, k, label, n, index, active) =>
+    `<button data-${kind}="${k}" class="${active ? 'on' : ''}" title="${esc(label)}">${index < 0 ? icon('all') : dot(index)}<span>${esc(label)}</span><small>${num(n)}</small></button>`;
+  $('field').textContent = rua
+    ? t('Research clusters', '研究方向')
+    : group < 0
+      ? t('Research areas', '研究方向')
+      : G[group];
+  $('groups').innerHTML = rua
+    ? Object.entries(clusters)
+        .map(([k, c], i) =>
+          button('cluster', k, c.name, filtered.filter((p) => p.rua === k).length, i, k === cluster),
         )
         .join('')
+    : group < 0
+      ? G.map((g, i) => button('group', i, g, filtered.filter((p) => p.group === i).length, i, false)).join(
+          '',
+        )
+      : button('group', -1, t('All areas', '返回全部方向'), filtered.length, -1, false) +
+        Object.entries(tracks[areas[group]])
+          .map(([k, labels], i) =>
+            button(
+              'track',
+              k,
+              local(labels),
+              filtered.filter((p) => p.group === group && p.track === k).length,
+              i,
+              k === track,
+            ),
+          )
+          .join('');
+  $('topics').innerHTML = topic
+    ? `<button class="on" data-topic="${esc(topic)}">${icon('x')} ${esc(tag(topic))}</button>`
     : '';
-  visible = within.filter((p) => !topic || p.tags.includes(topic));
-  fieldName = topic || G[group] || (scope === 'all' ? '' : feature[scope]);
+  if (rua && baseURL)
+    $('topics').innerHTML += external(
+      baseURL + '/blob/main/guides/rua' + t('', '-zh') + '.md',
+      t('RUA reading guide ↗', '专题阅读指南 ↗'),
+    );
+}
+function refresh(fitView = false) {
+  const graph = screenMode === 'graph',
+    stars = screenMode === 'star',
+    compare = isCompare();
+  const base = P.filter((p) => (!stars || fav.has(p.id)) && (!compare || p.pairs.length));
+  filters(base);
+  visible = base.filter(shown);
+  fieldName = topic
+    ? tag(topic)
+    : cluster
+      ? clusters[cluster].name
+      : track
+        ? local(tracks[areas[group]][track])
+        : G[group] || (scope === 'rua' ? t('RUA collection', 'RUA 专题') : '');
   arrange();
-  if (!visible.some((p) => p.i === selected)) {
-    selected =
-      (visible.find((p) => p.i === home) || visible.slice().sort((a, b) => b.by.length - a.by.length)[0])
-        ?.i ?? -1;
+  visibleSet = new Set(visible.map((p) => p.i));
+  if (!visibleSet.has(selected)) {
+    selected = visibleSet.has(home)
+      ? home
+      : (visible.slice().sort((a, b) => priority(b) - priority(a))[0]?.i ?? -1);
     autoRel();
   }
-  if (graph && $('focus').checked && P[selected]) {
-    const p = P[selected],
-      ns = new Set([selected, ...(mode === 'near' ? p.near : [...p.cites, ...p.by])]);
-    visible = visible.filter((p) => ns.has(p.i));
-  }
-  visibleSet = new Set(visible.map((p) => p.i));
   edges = [];
   if (graph) {
     const seen = new Set();
-    for (let p of visible)
-      for (let j of p[mode]) {
+    for (const p of visible)
+      for (const j of p[mode]) {
         if (!visibleSet.has(j)) continue;
         if (mode === 'near') {
-          let k = Math.min(j, p.i) * P.length + Math.max(j, p.i);
+          const k = Math.min(j, p.i) * P.length + Math.max(j, p.i);
           if (seen.has(k)) continue;
           seen.add(k);
         }
         edges.push([p.i, j]);
       }
   }
-  $('graphNav').classList.toggle('current', graph);
-  $('libNav').classList.toggle('current', screenMode === 'list');
-  $('starNav').classList.toggle('current', stars);
+  for (const [id, active] of Object.entries({
+    graphNav: graph,
+    libNav: screenMode === 'list',
+    starNav: stars,
+    compareNav: compare,
+  }))
+    $(id).classList.toggle('current', active);
   $('nFav').textContent = fav.size || '';
-  $('cites').classList.toggle('active', mode === 'cites');
-  $('near').classList.toggle('active', mode === 'near');
-  $('one').setAttribute('aria-pressed', String($('focus').checked));
-  $('one').hidden = $('modes').hidden = $('graph').hidden = $('controls').hidden = !graph;
-  $('list').hidden = $('sort').hidden = graph;
-  $('pageTitle').textContent = graph
-    ? $('focus').checked && P[selected]
-      ? P[selected].name + ' 的一跳关系'
-      : fieldName || '论文关系图谱'
-    : stars
-      ? '我的收藏'
-      : fieldName || '文献库';
-  $('stats').textContent = graph
-    ? num(visible.length) + ' 篇  ·  ' + num(edges.length) + (mode === 'cites' ? ' 条引用' : ' 对相似工作')
-    : num(visible.length) + ' 条记录  ·  ' + (stars ? '当前浏览器' : 'Robotics Atlas');
-  $('legendLine').textContent = mode === 'cites' ? '所选论文的引用关系' : '虚线表示相似工作';
-  $('legendText').textContent = fieldName
-    ? '按主要技术分组 · 大小表示图内被引量'
-    : '节点大小表示图内被引量';
+  for (const k of ['cites', 'near']) $(k).classList.toggle('active', mode === k);
+  $('modes').hidden = $('graph').hidden = $('controls').hidden = !graph;
+  $('list').hidden = graph;
+  $('sort').hidden = graph || compare;
+  $('pageTitle').textContent =
+    fieldName ||
+    (graph
+      ? t('Research map', '研究图谱')
+      : stars
+        ? t('Saved papers', '我的收藏')
+        : compare
+          ? t('Method comparisons', '方法对照')
+          : t('Paper library', '文献库'));
+  const level = grade === 'all' ? t('All', '全部') : grade === 'SA' ? 'S + A' : grade;
+  const total = num(visible.length) + t(' papers', ' 项');
+  $('stats').textContent =
+    level +
+    '  ·  ' +
+    total +
+    (graph
+      ? '  ·  ' +
+        num(edges.length) +
+        (mode === 'cites' ? t(' citations', ' 条引用') : t(' similarities', ' 对相似工作'))
+      : '');
+  $('legendLine').textContent =
+    mode === 'cites' ? t('Citation links', '引用关系') : t('Similar work', '相似工作');
+  $('legendText').textContent = t('Size by citations · Ring for S', '大小反映图内被引量 · 外环标记 S');
   document.querySelector('.legrel b').style.borderTopStyle = mode === 'cites' ? 'solid' : 'dashed';
   $('empty').hidden = !!visible.length;
   if (!visible.length) {
     const none = stars && !fav.size;
-    $('empty').querySelector('h2').textContent = none ? '还没有收藏' : '当前条件下没有记录';
+    $('empty').querySelector('h2').textContent = none
+      ? t('No saved papers yet', '还没有收藏')
+      : t('No matching papers', '当前条件下没有记录');
     $('empty').querySelector('p').textContent = none
-      ? '点击论文旁的书签图标，保存感兴趣的工作。'
-      : '试试其他主题或收录范围。';
+      ? t('Select the bookmark on a paper to save it here.', '点击论文旁的书签图标，保存感兴趣的工作。')
+      : t('Try including all reading priorities.', '可尝试显示所有阅读优先级。');
+    $('clearAll').textContent = none
+      ? t('Browse library', '浏览文献库')
+      : t('Show all priorities', '显示全部级别');
   }
   if (!graph) renderList();
   detail();
-  if (fitView || $('focus').checked) fit();
+  if (fitView) fit();
   else requestDraw();
 }
 function renderList() {
-  const items = visible.slice(),
-    sort = $('sort').value;
-  items.sort((a, b) =>
-    sort === 'date'
-      ? bydate(a.i, b.i)
-      : sort === 'name'
-        ? a.name.localeCompare(b.name)
-        : b.by.length - a.by.length || bydate(a.i, b.i),
-  );
-  const key = [screenMode, scope, group, topic, sort, fav.size].join(':');
-  if (key === lastList) {
-    $('list').querySelector('.selected')?.classList.remove('selected');
-    $('list')
-      .querySelector('[data-go="' + selected + '"]')
-      ?.parentElement.classList.add('selected');
-    return;
+  const sort = $('sort').value;
+  const key = [lang, screenMode, scope, group, topic, track, cluster, role, grade, sort, fav.size].join(':');
+  const list = $('list');
+  if (isCompare()) {
+    const active = pairs.filter((x) => visibleSet.has(x.a) || visibleSet.has(x.b));
+    $('stats').textContent =
+      num(active.length) +
+      t(' comparisons · ', ' 组对照 · ') +
+      num(visible.length) +
+      t(' matching papers', ' 项匹配工作');
+    if (lastList !== key) {
+      list.innerHTML = active
+        .map(
+          (x) =>
+            `<article class="pair" data-a="${x.a}" data-b="${x.b}"><div>${paperLink(x.a)} <span>×</span> ${paperLink(x.b)}</div><p>${esc(x[lang])}</p></article>`,
+        )
+        .join('');
+      list.scrollTop = 0;
+    }
+    list
+      .querySelectorAll('article')
+      .forEach((el) =>
+        el.classList.toggle('selected', +el.dataset.a === selected || +el.dataset.b === selected),
+      );
+  } else if (key !== lastList) {
+    const items = visible.slice();
+    items.sort((a, b) =>
+      sort === 'date'
+        ? bydate(a.i, b.i)
+        : sort === 'name'
+          ? a.name.localeCompare(b.name)
+          : sort === 'refs'
+            ? b.by.length - a.by.length || bydate(a.i, b.i)
+            : gradeOrder.indexOf(a.grade) - gradeOrder.indexOf(b.grade) || bydate(a.i, b.i),
+    );
+    list.innerHTML = items
+      .map(
+        (p) =>
+          `<div class="row ${p.i === selected ? 'selected' : ''}">${entry(p)}<div class="listinfo">${t('Cited by ', '图内被引 ')}${p.by.length}<small>${esc(G[p.group])}</small></div>${saveBtn(p)}</div>`,
+      )
+      .join('');
+    list.scrollTop = 0;
+  } else {
+    list.querySelector('.selected')?.classList.remove('selected');
+    list.querySelector('[data-go="' + selected + '"]')?.parentElement.classList.add('selected');
   }
   lastList = key;
-  $('list').innerHTML = items
-    .map(
-      (p) =>
-        `<div class="row ${p.i === selected ? 'selected' : ''}">${entry(p, p.name === p.title ? p.note : p.title)}<div class="listinfo">图内被引 ${p.by.length}<small>${esc(G[p.group])}</small></div>${saveBtn(p)}</div>`,
-    )
-    .join('');
-  $('list').scrollTop = 0;
 }
-
 // The positions and topology are separate. Only explicit network links are rendered as citations.
 const canvas = document.querySelector('canvas'),
   ctx = canvas.getContext('2d');
@@ -506,8 +706,12 @@ const keyNames = [
   'Realtime-Bench',
   'RoboDive v3',
 ];
+
 const priority = (p) =>
-  keyNames.includes(p.name) ? 1000 - keyNames.indexOf(p.name) : p.by.length + 0.14 * p.cites.length;
+  (4 - gradeOrder.indexOf(p.grade)) * 1300 +
+  (keyNames.includes(p.name) ? 500 - keyNames.indexOf(p.name) : 0) +
+  p.by.length +
+  0.14 * p.cites.length;
 function requestDraw() {
   if (!frame) frame = requestAnimationFrame(paint);
 }
@@ -560,10 +764,10 @@ function paint() {
     gh = Math.max(110, height - top - bottom);
   ox = width / 2;
   oy = top + gh / 2;
-  let x0 = 1,
-    x1 = 0,
-    y0 = 1,
-    y1 = 0;
+  let x0 = Infinity,
+    x1 = -Infinity,
+    y0 = Infinity,
+    y1 = -Infinity;
   for (const p of visible) {
     x0 = Math.min(x0, p.x);
     y0 = Math.min(y0, p.y);
@@ -574,8 +778,7 @@ function paint() {
     my = (y0 + y1) / 2,
     sw = gw / Math.max(0.08, x1 - x0),
     sh = gh / Math.max(0.08, y1 - y0);
-  const few = visible.length < 65,
-    focused = $('focus').checked,
+  const few = visible.length <= 110,
     base = clamp(Math.sqrt((gw * gh) / 470000), 0.76, 1.37),
     mag = clamp(Math.sqrt(zoom), 0.65, 1.9);
   const active = visibleSet.has(hover) ? hover : selected;
@@ -588,35 +791,20 @@ function paint() {
     }
   ring.add(active);
   const center = G.map(() => [0, 0, 0]);
-  if (focused) {
-    const ns = visible
-      .filter((p) => p.i !== selected)
-      .sort((a, b) => a.group - b.group || priority(b) - priority(a));
-    ns.forEach((p, j) => {
-      const first = ns.length > 17 ? Math.ceil(ns.length * 0.37) : 0;
-      let idx = j < first ? j : j - first,
-        n = j < first ? first : ns.length - first;
-      const angle = (idx * 2 * Math.PI) / n - Math.PI * 0.5 + (j < first ? 0.2 : 0),
-        rad = j < first ? 0.48 : 0.9;
-      p.fx = Math.cos(angle) * gw * 0.5 * rad;
-      p.fy = Math.sin(angle) * gh * 0.5 * rad;
-    });
-    P[selected].fx = P[selected].fy = 0;
-  }
   for (const p of visible) {
-    let dx = focused ? p.fx : (p.x - mx) * sw,
-      dy = focused ? p.fy : (p.y - my) * sh;
+    let dx = (p.x - mx) * sw,
+      dy = (p.y - my) * sh;
     p.cx = ox + dx * zoom + panX;
     p.cy = oy + dy * zoom + panY;
     p.sz = (p.radius + (few ? 1.45 : 0)) * base * mag + (p.i === selected ? 2.5 : p.i === hover ? 2 : 0);
     if (p.i === selected) p.sz = Math.max(p.sz, 7);
     if (p.cx > -30 && p.cx < width + 30 && p.cy > -30 && p.cy < height + 30) light.add(p.i);
-    const c = center[p.group];
+    const c = center[p.tint];
     c[0] += p.cx;
     c[1] += p.cy;
     c[2]++;
   }
-  if (!focused && !fieldName)
+  if (!track && !cluster)
     center.forEach(([x, y, n], g) => {
       if (!n) return;
       let r = clamp(Math.sqrt(n) * 13 * base * zoom, 65, 380);
@@ -630,22 +818,20 @@ function paint() {
       v = b.cy;
     if ((x < 0 && u < 0) || (x > width && u > width) || (y < 0 && v < 0) || (y > height && v > height))
       return;
-    const same = a.group === b.group;
-    ctx.lineWidth = strong ? (focused ? 1.45 : 1.05) : similar ? 0.6 : 0.72;
+    const same = a.tint === b.tint;
+    ctx.lineWidth = strong ? 1.35 : similar ? 0.6 : 0.72;
     ctx.strokeStyle = strong ? (a.i === active ? b.c : a.c) : same ? a.c : '#7394be';
     ctx.globalAlpha = strong
-      ? hover >= 0 || focused || few
+      ? hover >= 0 || few
         ? 0.72
         : 0.45
-      : focused
-        ? 0.13
-        : similar
-          ? same
-            ? 0.13
-            : 0.046
-          : same
-            ? 0.235
-            : 0.112;
+      : similar
+        ? same
+          ? 0.13
+          : 0.046
+        : same
+          ? 0.235
+          : 0.112;
     let dx = u - x,
       dy = v - y,
       bend = strong ? 0.052 : 0.022;
@@ -653,7 +839,7 @@ function paint() {
     ctx.moveTo(x, y);
     ctx.quadraticCurveTo((x + u) / 2 - dy * bend, (y + v) / 2 + dx * bend, u, v);
     ctx.stroke();
-    if (strong && !similar && (focused || zoom > 1.9 || hover !== -1) && Math.hypot(dx, dy) > 39) {
+    if (strong && !similar && (few || zoom > 1.9 || hover !== -1) && Math.hypot(dx, dy) > 39) {
       let a1 = Math.atan2(dy, dx) - 0.095;
       let tx = u - (b.sz + 3) * Math.cos(a1),
         ty = v - (b.sz + 3) * Math.sin(a1);
@@ -677,6 +863,13 @@ function paint() {
       r = p.sz,
       c = p.c,
       k = p.i;
+    if (p.grade === 'S') {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.arc(x, y, r + 3, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
     if (k === selected || k === hover) {
       haze(x, y, r + 30, c + '72');
       disk(x, y, r + 6, '#0b1423');
@@ -704,7 +897,7 @@ function paint() {
   if (hover !== selected && light.has(hover)) node(P[hover]);
   const placed = [],
     maxLabels = clamp(
-      Math.round(((gw * gh) / (focused ? 12300 : 33800)) * Math.pow(zoom, 0.55)),
+      Math.round(((gw * gh) / (few ? 15800 : 29500)) * Math.pow(zoom, 0.55)),
       compact ? 5 : 8,
       60,
     );
@@ -735,12 +928,7 @@ function paint() {
         !forced &&
         ranked.some(
           (q) =>
-            q !== p &&
-            q.sz >= 4.5 &&
-            q.cx >= x - 4 &&
-            q.cx < x + w + 4 &&
-            q.cy >= y - 3 &&
-            q.cy < y + h + 3,
+            q !== p && q.sz >= 4.5 && q.cx >= x - 4 && q.cx < x + w + 4 && q.cy >= y - 3 && q.cy < y + h + 3,
         )
       )
         continue;
@@ -834,7 +1022,7 @@ canvas.addEventListener('pointermove', (e) => {
   tip.hidden = i < 0;
   if (i < 0) return;
   const p = P[i];
-  tip.innerHTML = `<strong style="color:${p.c}">${esc(p.name)}</strong><small>${esc(fieldName ? p.tags.slice(0, 2).join(' · ') : G[p.group])}</small><small>图内被引 ${p.by.length} · 参考文献 ${p.cites.length}</small>`;
+  tip.innerHTML = `<strong style="color:${p.c}">${esc(p.name)} · ${p.grade}</strong><small>${esc(p.idea[lang])}</small><small>${t('Cited by ', '图内被引 ')}${p.by.length} · ${t('References ', '参考文献 ')}${p.cites.length}</small>`;
   tip.style.left = clamp(x + 15, 8, width - tip.offsetWidth - 8) + 'px';
   tip.style.top = (y + tip.offsetHeight + 23 > height ? y - tip.offsetHeight - 8 : y + 16) + 'px';
 });
@@ -896,9 +1084,8 @@ function searchResults() {
   popIdx = matches.length ? 0 : -1;
   $('results').hidden = false;
   $('results').innerHTML =
-    matches
-      .map((p, i) => entry(p, p.title === p.name ? p.note : p.title, i === 0 ? 'highlight' : ''))
-      .join('') || '<p>没有找到匹配项，可尝试论文简称或编号。</p>';
+    matches.map((p, i) => entry(p, p.idea[lang], i === 0 ? 'highlight' : '')).join('') ||
+    '<p>' + t('No results. Try a paper name or arXiv ID.', '没有找到匹配项，可尝试论文简称或编号。') + '</p>';
   $('results').scrollTop = 0;
 }
 $('search').addEventListener('input', searchResults);
@@ -946,32 +1133,50 @@ document.addEventListener('click', async (e) => {
     go(+d.go, !!target.closest('#results'));
     return;
   }
-  if (d.group !== undefined || d.scope !== undefined || d.topic !== undefined || d.resetTopic) {
-    if (d.group !== undefined) {
-      group = +d.group;
-      topic = '';
-    } else if (d.scope !== undefined) {
+  if (['group', 'scope', 'topic', 'grade', 'cluster', 'track', 'route'].some((key) => key in d)) {
+    if ('scope' in d) {
+      clearSection();
       scope = d.scope;
-      group = -1;
+      selected = home;
+    } else if ('group' in d) {
+      group = +d.group;
+      topic = track = '';
+    } else if ('route' in d) {
+      const p = P[+d.route];
+      clearSection();
+      group = p.group;
+      track = p.track;
+    } else if ('grade' in d) {
+      grade = d.grade;
+    } else if ('cluster' in d) {
+      cluster = cluster === d.cluster ? '' : d.cluster;
       topic = '';
-      selected = scope === 'loco' ? P.findIndex((p) => p.name === 'RMA') : home;
-    } else if (d.resetTopic) {
-      if (!topic) group = -1;
+    } else if ('track' in d) {
+      track = track === d.track ? '' : d.track;
       topic = '';
-    } else if (['RUA', 'Locomotion RL'].includes(d.topic)) {
-      scope = d.topic === 'RUA' ? 'rua' : 'loco';
-      topic = '';
-      group = -1;
-    } else topic = topic === d.topic ? '' : d.topic;
-    $('focus').checked = false;
+    } else if (['RUA', 'RDA'].includes(d.topic)) {
+      const current = role;
+      clearSection();
+      scope = 'rua';
+      role = current === d.topic ? '' : d.topic;
+    } else {
+      const current = topic;
+      clearSection();
+      topic = current === d.topic ? '' : d.topic;
+    }
+    if (!('grade' in d) && grade !== 'all' && !P.some((p) => shown(p) && (!isCompare() || p.pairs.length))) {
+      grade = 'all';
+      toast(t('No matches at that priority. Showing all levels.', '当前级别无匹配，已展开全部级别'));
+    }
     filterPanel(false);
     if (mobile.matches) drawer = false;
+    autoRel();
     refresh(true);
-    remember();
+    remember(true);
     $('scroller').scrollTop = 0;
     return;
   }
-  if (d.star !== undefined) {
+  if ('star' in d) {
     mark(+d.star);
     return;
   }
@@ -980,29 +1185,41 @@ document.addEventListener('click', async (e) => {
     applyTab();
     return;
   }
-
   if (target.id === 'closeDetail') hideDetail();
-  if (target.id === 'locate') {
-    navigate('graph');
-    if (mobile.matches) hideDetail();
-  }
+  if (target.id === 'locate') navigate('graph');
   if (target.id === 'share') {
     const u = permalink();
     if (u.protocol === 'file:') {
-      toast('离线版仅支持本地定位');
+      toast(t('Local links only in offline mode', '离线版仅支持本地定位'));
       return;
     }
     try {
       await navigator.clipboard.writeText(u.href);
-      toast('已复制论文图谱链接');
+      toast(t('Link copied', '已复制论文图谱链接'));
     } catch {
-      window.prompt('复制此链接', u.href);
+      window.prompt(t('Copy link', '复制此链接'), u.href);
     }
   }
+});
+on('language', () => {
+  const y = $('list').scrollTop,
+    dy = $('detail').scrollTop;
+  const expanded = [...$('detail').querySelectorAll('details')].map((el) => el.open);
+  lang = t('zh', 'en');
+  translate();
+  clearHover();
+  refresh();
+  remember();
+  $('detail')
+    .querySelectorAll('details')
+    .forEach((el, i) => (el.open = expanded[i]));
+  $('list').scrollTop = y;
+  $('detail').scrollTop = dy;
 });
 on('searchBtn', startSearch);
 on('graphNav', () => navigate('graph'));
 on('libNav', () => navigate('list'));
+on('compareNav', () => navigate('compare'));
 on('starNav', () => navigate('star'));
 on('mini', () => {
   drawer = true;
@@ -1017,44 +1234,51 @@ on('reset', () => {
   filterPanel(false);
 });
 on('clearAll', () => {
-  if (screenMode === 'star') navigate('list');
-  else reset();
+  if (screenMode === 'star' && !fav.size) {
+    reset();
+    navigate('list');
+    return;
+  }
+  grade = 'all';
+  if (!P.some((p) => shown(p) && (!isCompare() || p.pairs.length))) reset(true);
+  else {
+    refresh(true);
+    remember();
+  }
 });
-on('aboutBtn', () => {
-  $('about').showModal();
-  filterPanel(false);
-});
+for (const id of ['aboutBtn', 'ratingHelp'])
+  on(id, () => {
+    $('about').showModal();
+    filterPanel(false);
+  });
 on('closeAbout', () => $('about').close());
-on('one', () => {
-  $('focus').checked = !$('focus').checked;
-  refresh(true);
-});
 on('fit', fit);
 on('plus', () => scaleBy(1.35));
 on('minus', () => scaleBy(1 / 1.35));
-$('sort').addEventListener('change', renderList);
-$('focus').addEventListener('change', () => refresh(true));
+$('sort').addEventListener('change', () => {
+  renderList();
+  remember();
+});
+$('role').addEventListener('change', () => {
+  role = $('role').value;
+  topic = '';
+  if (!P.some((p) => shown(p) && (!isCompare() || p.pairs.length))) cluster = '';
+  if (mobile.matches) drawer = false;
+  refresh(true);
+  remember(true);
+  filterPanel(false);
+});
 $('labels').addEventListener('change', requestDraw);
-for (let key of ['cites', 'near'])
+for (const key of ['cites', 'near'])
   on(key, () => {
     mode = key;
     autoRel();
-    refresh(true);
+    refresh();
+    remember();
   });
 window.addEventListener('popstate', () => {
-  let i = paperFromHash();
-  scope = qScope();
   readRoute();
-  selected = i < 0 ? home : i;
-  screenMode = 'graph';
-  $('focus').checked = false;
-  autoRel();
   refresh(true);
-  if (i >= 0) {
-    drawer = true;
-    detail();
-    requestDraw();
-  }
 });
 mobile.addEventListener('change', (e) => {
   drawer = !e.matches;
@@ -1063,5 +1287,5 @@ mobile.addEventListener('change', (e) => {
   detail();
   fit();
 });
-autoRel();
+readRoute();
 refresh(true);

@@ -1,0 +1,287 @@
+{
+  "areas": {
+    "agent": {
+      "name": "Robot Agents",
+      "tracks": {
+        "planning": [
+          "Planning & interfaces",
+          "规划与执行接口"
+        ],
+        "skills": [
+          "Training & skill learning",
+          "模型训练与技能开发"
+        ],
+        "memory": [
+          "Memory & adaptation",
+          "记忆与持续改进"
+        ],
+        "feedback": [
+          "Feedback & recovery",
+          "反馈与失败恢复"
+        ]
+      }
+    },
+    "simulation": {
+      "name": "Simulation & Transfer",
+      "tracks": {
+        "scene": [
+          "Scene reconstruction",
+          "场景重建与资产"
+        ],
+        "physics": [
+          "Physics & calibration",
+          "物理建模与校准"
+        ],
+        "transfer": [
+          "Transfer & validation",
+          "迁移与验证"
+        ],
+        "tools": [
+          "Platforms & data",
+          "平台与数据生成"
+        ]
+      }
+    },
+    "policy": {
+      "name": "VLA & Policy Learning",
+      "tracks": {
+        "vla": [
+          "Models & transfer",
+          "基础模型与迁移"
+        ],
+        "demos": [
+          "Data & demonstrations",
+          "示范与数据筛选"
+        ],
+        "learning": [
+          "Training & correction",
+          "训练与纠错"
+        ]
+      }
+    },
+    "manipulation": {
+      "name": "Manipulation",
+      "tracks": {
+        "dex": [
+          "Dexterous hands",
+          "灵巧手操作"
+        ],
+        "grasp": [
+          "Grasping & perception",
+          "抓取与感知"
+        ],
+        "touch": [
+          "Touch & contact",
+          "触觉与接触"
+        ],
+        "mobile": [
+          "Bimanual & mobile",
+          "双臂与移动操作"
+        ]
+      }
+    },
+    "locomotion": {
+      "name": "Locomotion & WBC",
+      "tracks": {
+        "gait": [
+          "Gaits & terrain",
+          "步态与地形适应"
+        ],
+        "motion": [
+          "Tracking & transfer",
+          "动作跟踪与迁移"
+        ],
+        "whole": [
+          "Whole-body control",
+          "全身控制与操作"
+        ]
+      }
+    },
+    "control": {
+      "name": "Planning & Control",
+      "tracks": {
+        "motion": [
+          "Motion & kinematics",
+          "运动规划与运动学"
+        ],
+        "rl": [
+          "Policy optimization",
+          "策略优化与控制"
+        ],
+        "reward": [
+          "Rewards & value",
+          "奖励与价值估计"
+        ]
+      }
+    },
+    "perception": {
+      "name": "Perception & World Models",
+      "tracks": {
+        "prediction": [
+          "World models",
+          "世界模型"
+        ],
+        "geometry": [
+          "3D perception",
+          "三维感知"
+        ],
+        "active": [
+          "Active vision",
+          "主动视觉"
+        ]
+      }
+    },
+    "navigation": {
+      "name": "Navigation",
+      "tracks": {
+        "vision": [
+          "Visual navigation",
+          "视觉导航"
+        ],
+        "spatial": [
+          "Memory & reasoning",
+          "空间推理与记忆"
+        ],
+        "eval": [
+          "Navigation tests",
+          "导航评测"
+        ]
+      }
+    },
+    "evaluation": {
+      "name": "Evaluation & Safety",
+      "tracks": {
+        "bench": [
+          "Benchmarks",
+          "任务与基准"
+        ],
+        "audit": [
+          "Audits & generalization",
+          "结果复核与泛化"
+        ],
+        "safe": [
+          "Verification & safety",
+          "执行验证与安全"
+        ]
+      }
+    },
+    "systems": {
+      "name": "Systems & Inference",
+      "tracks": {
+        "latency": [
+          "Inference efficiency",
+          "推理与部署加速"
+        ],
+        "online": [
+          "Real-time interaction",
+          "实时交互"
+        ],
+        "runtime": [
+          "Infrastructure",
+          "运行环境与框架"
+        ]
+      }
+    }
+  },
+  "clusters": {
+    "control": {
+      "name": "RUA & Post-training",
+      "question": [
+        "What does the model output?",
+        "模型输出的动作单位是什么？"
+      ],
+      "hint": [
+        "Compare skill calls, executable programs and end-effector poses. Hold the observations, tools and time budget fixed before attributing gains to training.",
+        "先区分技能调用、可执行程序和末端位姿。要判断训练的作用，需要固定可见观测、可用工具与执行时限。"
+      ]
+    },
+    "harness": {
+      "name": "Harnesses & Generalization",
+      "question": [
+        "What does the interface supply?",
+        "接口提前提供了哪些能力？"
+      ],
+      "hint": [
+        "Compare the same model with and without calibration, object localization and scripted recovery. Check whether unseen objects and unseen tasks were tested separately.",
+        "在同一模型上分别移除标定、物体定位和恢复脚本，区分新物体与新任务两种泛化。"
+      ]
+    },
+    "skills": {
+      "name": "Skills & Experience Reuse",
+      "question": [
+        "What survives a reset?",
+        "重置之后保留了什么？"
+      ],
+      "hint": [
+        "Separate a prompt, stored code and a trained controller. Test each on new starts with no further edits to see which skills actually transfer.",
+        "区分留在上下文里的提示、保存的程序和更新过的控制器。冻结它们并更换初始状态，观察哪些经验能复用。"
+      ]
+    },
+    "long": {
+      "name": "Long-horizon Evaluation",
+      "question": [
+        "Did the robot finish the task?",
+        "机器人完成了整项任务吗？"
+      ],
+      "hint": [
+        "A mean stage score can rise while full completion stays flat. Compare both on matched starts, including every failed reset and timeout.",
+        "平均阶段得分提高时，整项成功率可能没有变化。对齐初始状态，另行统计复位失败和超时。"
+      ]
+    },
+    "sim": {
+      "name": "Reconstruction & Transfer",
+      "question": [
+        "Which simulated effects transfer?",
+        "仿真复现了哪些真实效应？"
+      ],
+      "hint": [
+        "A visual match cannot establish contact accuracy. Compare replayed trajectories and force or slip errors before checking policy rankings on hardware.",
+        "画面接近只能说明外观相似。还要对齐轨迹回放，检查受力与滑移误差，最后比较真机上的策略排名。"
+      ]
+    },
+    "runtime": {
+      "name": "Inference & Monitoring",
+      "question": [
+        "Does the world keep moving?",
+        "推理时物理世界还在运动吗？"
+      ],
+      "hint": [
+        "Track the clock from observation to the first effective action. Compare paused and continuous physics on identical starts before crediting a faster model.",
+        "记录从取图到首个有效动作的时间。在相同起点对比物理时钟暂停和持续运行，判断延迟是否改变成功率。"
+      ]
+    },
+    "data": {
+      "name": "Demonstration Quality",
+      "question": [
+        "Can the student learn from it?",
+        "学生策略能学会这批示范吗？"
+      ],
+      "hint": [
+        "A teacher may rely on state the student cannot see. Match the student, training budget and held-out scenes when comparing demonstration sources.",
+        "教师可能读取学生看不到的状态。固定学生模型、训练预算和留出场景，再比较不同示范来源。"
+      ]
+    },
+    "nav": {
+      "name": "Navigation & Spatial Reasoning",
+      "question": [
+        "What must the robot remember?",
+        "机器人需要记住哪些空间信息？"
+      ],
+      "hint": [
+        "Try new buildings as well as new routes. Remove the stored map and route history separately to identify which cue supports navigation.",
+        "分别更换路线和建筑，再独立移除地图与历史轨迹，检查导航依赖哪些空间线索。"
+      ]
+    },
+    "audit": {
+      "name": "Benchmark Audits",
+      "question": [
+        "Are the scores comparable?",
+        "榜单分数能直接比较吗？"
+      ],
+      "hint": [
+        "Check the evaluation code, denominator, retry rules and stopping conditions. Replay identical logs through both scorers where possible.",
+        "逐项核对评分代码、分母、重试与终止规则。条件允许时，用两个评分器重算同一批日志。"
+      ]
+    }
+  }
+}

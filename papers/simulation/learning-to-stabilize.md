@@ -7,12 +7,16 @@ area: "simulation"
 topics: ["物理仿真", "求解器", "强化学习"]
 source: "https://yinchu-liu.github.io/publications/learning-to-stabilize.html"
 origin: "public-source"
+track: "physics"
+grade: "B"
+idea: {"en": "A learned controller adjusts solver settings from simulation state to balance stability, computation and excessive damping.", "zh": "让策略根据当前物理状态动态调节求解器参数，在稳定计算的同时限制额外开销和过度阻尼。"}
+cites: []
 ---
 
 # Learning to Stabilize: A Policy-Based Approach to Physics Simulation Parameter Control
 
 [原始来源](https://yinchu-liu.github.io/publications/learning-to-stabilize.html)
 
-## 研究速览
+## 补充笔记
 
 让策略根据仿真状态动态选择求解参数，在计算成本、数值稳定和过度阻尼之间取舍。

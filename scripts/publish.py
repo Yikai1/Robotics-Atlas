@@ -63,7 +63,7 @@ def main():
         run(
             "git",
             "add",
-            ".github",
+            "examples",
             ".gitignore",
             "docs",
             "guides",
@@ -73,6 +73,7 @@ def main():
             "SOURCES.md",
             "AGENTS.md",
             "README.md",
+            "README.zh-CN.md",
         )
         run("git", "diff", "--cached", "--check")
         run(
@@ -84,7 +85,7 @@ def main():
             "commit",
             "--quiet",
             "-m",
-            "Build a cross-domain robotics atlas with RUA and locomotion reading paths",
+            "Build the bilingual robotics research atlas",
         )
     if value("git", "status", "--porcelain"):
         raise SystemExit("Check uncommitted changes before publishing")
@@ -100,7 +101,7 @@ def main():
         "-F",
         "private=false",
         "-f",
-        "description=Robot learning, simulation and control | 机器人论文图谱 · RUA & Locomotion RL",
+        "description=A bilingual map of robotics research, with a focus on robot-use agents, simulation and control.",
         "-f",
         "homepage=" + site,
         "--jq",
@@ -125,7 +126,9 @@ def main():
         "POST",
         "repos/" + repo + "/pages",
         "-f",
-        "build_type=workflow",
+        "source[branch]=main",
+        "-f",
+        "source[path]=/docs",
         "--jq",
         ".html_url",
     )

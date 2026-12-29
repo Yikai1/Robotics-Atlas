@@ -1,21 +1,30 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="referrer" content="no-referrer" />
-    <title>Robotics Atlas · 机器人研究图谱</title>
+    <title>Robotics Atlas · Research map</title>
+    <meta
+      name="description"
+      content="Explore robotics research by method, reading priority and citation. Read bilingual ideas and compare approaches to robot-use agents."
+    />
     <link rel="icon" href="atlas.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <header>
       <div class="brand"><img src="atlas.svg" alt="" width="37" height="37" />Robotics Atlas</div>
-      <nav aria-label="视图">
-        <button id="graphNav" class="current"><i data-icon="network"></i>关系图谱</button
-        ><button id="libNav"><i data-icon="library"></i>文献库</button
-        ><button id="starNav"><i data-icon="bookmark"></i>收藏<span id="nFav"></span></button>
+      <nav aria-label="Views" data-label="视图">
+        <button id="graphNav" class="current">
+          <i data-icon="network"></i><span data-zh="图谱">Map</span>
+        </button>
+        <button id="libNav"><i data-icon="library"></i><span data-zh="文献库">Library</span></button>
+        <button id="compareNav"><i data-icon="stack"></i><span data-zh="对照">Compare</span></button>
+        <button id="starNav">
+          <i data-icon="bookmark"></i><span data-zh="收藏">Saved</span><span id="nFav"></span>
+        </button>
       </nav>
       <div id="finder">
         <label
@@ -23,14 +32,18 @@
           ><input
             id="search"
             type="search"
-            placeholder="搜索论文、关键词或 arXiv ID"
+            placeholder="Search papers, ideas or IDs"
             autocomplete="off"
-            aria-label="搜索全库"
+            aria-label="Search all papers"
+            data-label="搜索全库"
           /><kbd>⌘ K</kbd></label
         >
         <div id="results" hidden></div>
       </div>
-      <button id="searchBtn" class="icon" title="搜索" aria-label="搜索"><i data-icon="search"></i></button>
+      <button id="searchBtn" class="icon" aria-label="Search" data-label="搜索">
+        <i data-icon="search"></i>
+      </button>
+      <button id="language" lang="zh-CN">中文</button>
       <a id="repo" class="survey" target="_blank" rel="noopener" title="GitHub" hidden
         ><i data-icon="repo"></i><span>GitHub</span></a
       >
@@ -39,63 +52,85 @@
       <div id="shade" hidden></div>
       <aside id="sidebar">
         <div class="filterHead">
-          <strong>筛选</strong><button id="reset"><i data-icon="rotate"></i>重置</button
-          ><button id="closeFilter" class="icon" aria-label="关闭筛选"><i data-icon="x"></i></button>
+          <strong data-zh="筛选">Filters</strong
+          ><button id="reset"><i data-icon="rotate"></i><span data-zh="重置">Reset</span></button>
+          <button id="closeFilter" class="icon" aria-label="Close filters" data-label="关闭筛选">
+            <i data-icon="x"></i>
+          </button>
         </div>
         <div id="scroller">
           <section>
-            <h3>研究地图</h3>
+            <h3 data-zh="收录范围">Collection</h3>
             <div id="scope"></div>
           </section>
+          <section id="ranking">
+            <div class="row">
+              <h3 data-zh="阅读优先级">Reading priority</h3>
+              <button id="ratingHelp" aria-label="How priorities work" data-label="分级说明">
+                <i data-icon="info"></i>
+              </button>
+            </div>
+            <div id="grades"></div>
+            <select id="role" aria-label="Agent role" data-label="智能体角色" hidden>
+              <option value="" data-zh="全部角色与相关研究">All roles &amp; context</option>
+              <option value="RUA" data-zh="RUA · 运行时操控">RUA · Robot use</option>
+              <option value="RDA" data-zh="RDA · 技能开发">RDA · Development</option>
+              <option value="both" data-zh="同时承担两种角色">Both roles</option>
+              <option value="context" data-zh="其他相关研究">Supporting work</option>
+            </select>
+          </section>
           <section>
-            <h3 id="field">研究方向</h3>
+            <h3 id="field">Research areas</h3>
             <div id="groups"></div>
             <div id="topics"></div>
           </section>
           <section id="controls">
-            <h3>图谱显示</h3>
-            <label class="switch">论文名称<input type="checkbox" id="labels" checked /></label>
-            <label class="switch">只看一跳关系<input type="checkbox" id="focus" /></label>
+            <label class="switch"
+              ><span data-zh="显示论文名称">Paper names</span><input type="checkbox" id="labels" checked
+            /></label>
           </section>
         </div>
         <button id="aboutBtn">
-          <i data-icon="info"></i><span>数据说明<small>来源与方法</small></span>
+          <i data-icon="info"></i><span data-zh="来源与分级说明">Sources &amp; priorities</span>
         </button>
       </aside>
       <div id="center">
         <div class="heading">
-          <button id="filterBtn" class="icon" aria-label="筛选"><i data-icon="filter"></i></button>
-          <div>
-            <h1 id="pageTitle">论文关系图谱</h1>
-            <div id="stats"></div>
-          </div>
-          <button id="one" title="只看与所选论文直接相关的工作">
-            <i data-icon="network"></i><span>一跳</span>
+          <button id="filterBtn" class="icon" aria-label="Filters" data-label="筛选">
+            <i data-icon="filter"></i>
           </button>
-          <div class="seg" id="modes">
-            <button class="active" id="cites">引用</button><button id="near">相似</button>
+          <div>
+            <h1 id="pageTitle">Research map</h1>
+            <div id="stats" aria-live="polite"></div>
           </div>
-          <select id="sort" aria-label="排序" hidden>
-            <option value="date">最新在前</option>
-            <option value="refs">被引最多</option>
-            <option value="name">名称排序</option>
+          <div class="seg" id="modes">
+            <button class="active" id="cites" data-zh="引用">Citations</button
+            ><button id="near" data-zh="相似">Similar</button>
+          </div>
+          <select id="sort" aria-label="Sort by" data-label="排序" hidden>
+            <option value="grade" data-zh="优先级">Priority</option>
+            <option value="date" data-zh="最新在前">Newest</option>
+            <option value="refs" data-zh="图内被引最多">Most cited</option>
+            <option value="name" data-zh="名称排序">Name</option>
           </select>
         </div>
         <div id="graph">
           <canvas
-            aria-label="机器人研究图谱，滚轮缩放、拖动平移、选择节点查看论文，所有论文均可通过文献库检索。"
+            aria-label="Research map. Pan, zoom or select a paper. All entries are also available in the library."
+            data-label="研究图谱，可拖动、缩放并选择论文，全部条目均可从文献库访问。"
           ></canvas>
           <div id="tip" hidden></div>
           <div class="bottom">
             <div class="legend">
-              <span id="legendText">节点大小表示图内被引量</span
-              ><span class="legrel"><b></b><span id="legendLine">所选论文的引用关系</span></span>
+              <span id="legendText"></span><span class="legrel"><b></b><span id="legendLine"></span></span>
             </div>
             <div class="tools">
-              <button id="minus" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button
-              ><span id="zoom">100%</span
-              ><button id="plus" title="放大" aria-label="放大"><i data-icon="plus"></i></button
-              ><button id="fit" title="适应画布" aria-label="适应画布"><i data-icon="fit"></i></button>
+              <button id="minus" aria-label="Zoom out" data-label="缩小"><i data-icon="minus"></i></button
+              ><span id="zoom">100%</span>
+              <button id="plus" aria-label="Zoom in" data-label="放大"><i data-icon="plus"></i></button>
+              <button id="fit" aria-label="Fit to screen" data-label="适应画布">
+                <i data-icon="fit"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -104,38 +139,20 @@
           <i data-icon="library"></i>
           <h2></h2>
           <p></p>
-          <button id="clearAll">查看全部</button>
+          <button id="clearAll" data-zh="查看全部">Show all</button>
         </div>
         <button id="mini" hidden></button>
       </div>
-      <aside id="detail" aria-label="论文详情"></aside>
+      <aside id="detail" aria-label="Paper details" data-label="论文详情"></aside>
     </main>
     <dialog id="about">
       <div class="row">
-        <h2>数据与阅读方式</h2>
-        <button class="icon" aria-label="关闭" id="closeAbout"><i data-icon="x"></i></button>
+        <h2 data-zh="图谱与分级说明">Reading the map</h2>
+        <button class="icon" aria-label="Close" data-label="关闭" id="closeAbout">
+          <i data-icon="x"></i>
+        </button>
       </div>
-      <p>
-        从「全领域」进入十个方向，或直接打开 RUA 与 Locomotion RL
-        专题。每篇文章有一个主方向，也可以通过多个技术主题找到。点击任意标签可以追踪相关路线。
-      </p>
-      <p>
-        图内被引次数只计算本库记录的有向引用。「一跳」聚焦相邻论文。实线表示引用，引用旁的定位按钮可打开文献依据。虚线表示主题、标题和共同参考文献的加权相似度，不作为引用证据。
-      </p>
-      <p>
-        题名、原文入口和部分引用索引参考
-        <a
-          href="https://github.com/lylechan42/Robot-Agent-Atlas/tree/90bc3c189bc8f3d4acc93b4846155d2a5e3a133a"
-          target="_blank"
-          rel="noopener"
-          >Robot-Agent-Atlas</a
-        >
-        的 2026 年 12 月 29 日版本。其他来源和阅读笔记见各篇记录。文献索引包括论文、技术报告与公开评测。
-      </p>
-      <p>
-        内容由 GitHub 仓库中的 Markdown
-        构建。日期以已知的公开版本为准，缺少来源时留空。收藏只保存在这台设备的当前浏览器。
-      </p>
+      <div id="aboutText"></div>
     </dialog>
     <div id="toast" role="status" hidden></div>
     <script src="data.js"></script>

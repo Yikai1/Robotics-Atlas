@@ -1,19 +1,36 @@
-# Robot-Use Agents 阅读路线
+# Robot-use agents
 
-先标注每项工作的三件事。第一，模型在部署时能直接调用什么。第二，失败之后什么东西发生了变化。第三，什么能力会被带到下一次任务中。这能把看上去接近的工作分到可比较的实验组。
+[中文](rua-zh.md) · [Open the RUA map](https://yikai1.github.io/Robotics-Atlas/?view=rua&lang=en)
 
-| 阅读问题 | 对照工作 | 应记录的变量 |
+Imagine a robot that can grasp a key but repeatedly misses the lock. **What can the system change after a failed insertion?** Four papers offer different answers. The key is a hypothetical example. Each paper uses its own experimental tasks.
+
+| Start here | Where the intervention happens | What to look for |
 |---|---|---|
-| 环境里预先写了多少能力？ | [OpenRUA](../papers/agent/2610.02459.md)、[RoboHarness](../papers/agent/2610.14018.md)、[HexaShell](../papers/agent/2610.23479.md) | 观测与动作 API、可编辑脚本、初始文档、模型是否微调 |
-| 运行时程序能否成为可复用策略？ | [Agent as Policy](../papers/agent/2609.12541.md)、[ASPIRE](../papers/agent/2607.00272.md) | 临时程序、技能提炼、检索、跨任务保留规则 |
-| 仿真奖励改变了什么？ | [CaP-X](../papers/evaluation/2603.22435.md)、[PEAR](../papers/agent/2611.18562.md)、[RUA-R1](../papers/agent/2612.41437.md) | 代码或动作空间、特权信息、训练分布、留出测试 |
-| 在线探索的收益从哪里来？ | [RAX](../papers/agent/2610.22496.md)、[ENPIRE](../papers/agent/2606.19980.md) | 并行环境数、交互量、墙钟时间、复位和人工介入 |
-| 什么时候应该保留旧经验？ | [RUA-Forget](../papers/agent/2612.41181.md)、[Uni-MemRSI](../papers/agent/2612.41662.md) | 同一任务内的历史、跨任务知识、负迁移与失败恢复 |
-| 低层技能是否值得单独训练？ | [CoGrow](../papers/agent/2612.18192.md)、[WEDex](../papers/manipulation/2612.40532.md)、[Cléo](../papers/agent/2612.07934.md) | 高层调用频率、底层动作粒度、失败状态采集、部署时是否仍调用教师 |
-| 进步如何验证？ | [RoboDojo](../papers/evaluation/2607.04434.md)、[RUA-Arena](../papers/evaluation/2612.37516.md) | 练习与评测隔离、配对初始状态、未见任务、新增失败 |
+| [OpenRUA](../papers/agent/2610.02459.md) | A coding agent reads ROS 2 documentation, accesses sensors and writes motion clients. | Which measurements and corrections did the agent program itself? |
+| [PEAR](../papers/agent/2611.18562.md) | A reasoning model trained with simulation rewards predicts the next end-effector pose from images and an instruction. | Can the policy correct the pose when the lock moves, or when only the instruction changes? |
+| [SkillWeaver](../papers/agent/2609.36171.md) | A vision-language agent searches combinations and parameters of learned, closed-loop skills. Verified runs supply training demonstrations. | Can a different grasp parameter solve the insertion? Can a visual student reproduce it? |
+| [CoGrow](../papers/agent/2612.18192.md) | The system trains the controller at a bottleneck. If learning stalls, it changes how the planner divides the task into skills. | Did better contact control help, or did the previous skill leave the key in a more useful pose? |
 
-## 从 PEAR 开始
+OpenRUA and PEAR put different capabilities in the model and its tools. SkillWeaver and CoGrow raise a second question about who develops the skills. The map includes both runtime robot-use agents (RUA) and related robot-development agents (RDA), plus work on their training and evaluation. A paper can address both roles.
 
-在 RUA 视图搜索 PEAR，先选「一跳」看文献链，再切到「相似」检查模型后训练和原生动作的交集。把 [PEAR-Go](../papers/agent/2612.29072.md) 与长回合方法并读，逐项记录训练起点如何生成、部分任务如何验收、完整任务如何重新测试。
+## Nine routes through the collection
 
-RDA 在这里作为相邻路线参与比较。只负责开发技能、仿真环境或数据的智能体不会仅因使用智能体框架就自动进入 RUA 专题。上表是阅读顺序和研究问题，不代表直接引用。
+Each cluster link opens all priority levels. The papers in each row are suggested comparisons. Check the source record for actual citations.
+
+| Research cluster | Read together | Test the difference |
+|---|---|---|
+| [RUA & Post-training](https://yikai1.github.io/Robotics-Atlas/?view=rua&priority=all&cluster=control&lang=en) | [PEAR-Go](../papers/agent/2612.29072.md) · [PyRUA-Coder](../papers/systems/2612.17172.md) | One method uses short practice tasks and a reasoning allowance. The other packs several movements into code. Count model calls and physical actions separately. |
+| [Harnesses & Generalization](https://yikai1.github.io/Robotics-Atlas/?view=rua&priority=all&cluster=harness&lang=en) | [PARIS](../papers/agent/2612.34830.md) · [Uni-MemRSI](../papers/agent/2612.41662.md) | Can a student work without its teacher? Can a saved procedure work after the object moves? Test on fresh starts. |
+| [Skills & Experience Reuse](https://yikai1.github.io/Robotics-Atlas/?view=rua&priority=all&cluster=skills&lang=en) | [ASPIRE](../papers/agent/2607.00272.md) · [Cléo](../papers/agent/2612.07934.md) | Freeze the debugged skill library or the trained student. Record what still requires an agent at deployment. |
+| [Long-horizon Evaluation](https://yikai1.github.io/Robotics-Atlas/?view=rua&priority=all&cluster=long&lang=en) | [RoboDojo](../papers/evaluation/2607.04434.md) · [WEDex](../papers/manipulation/2612.40532.md) | Separate progress from repeated full success. Record how often the robot reaches contact and how often contact works. |
+| [Reconstruction & Transfer](https://yikai1.github.io/Robotics-Atlas/?view=rua&priority=all&cluster=sim&lang=en) | [RoboRAS](../papers/simulation/2612.12589.md) · [SimuGuard](../papers/evaluation/2610.41857.md) | Use calibration measurements to choose plausible errors. Replay a suspicious contact, then rerun the policy after the repair. |
+| [Inference & Monitoring](https://yikai1.github.io/Robotics-Atlas/?view=rua&priority=all&cluster=runtime&lang=en) | [ReSteer](../papers/evaluation/2603.17300.md) · [JevStream-RUA](../papers/agent/mosi-spoken-corrections.md) | Change the instruction mid-motion. Measure when the arm actually turns toward the new goal and whether it finishes. |
+| [Demonstration Quality](https://yikai1.github.io/Robotics-Atlas/?view=rua&priority=all&cluster=data&lang=en) | [FOCUS](../papers/policy/2612.29411.md) · [CuraEval](../papers/evaluation/2610.38221.md) | Can the student see why the teacher moved? Hold the camera inputs, training budget and checkpoint selection rule fixed. |
+| [Navigation & Spatial Reasoning](https://yikai1.github.io/Robotics-Atlas/?view=rua&priority=all&cluster=nav&lang=en) | [LM-Nav](../papers/navigation/2207.04429.md) · [Nav-RUA](../papers/navigation/2612.20497.md) | Separate recognizing landmarks from reusing a previously built map. Test new routes and new buildings independently. |
+| [Benchmark Audits](https://yikai1.github.io/Robotics-Atlas/?view=rua&priority=all&cluster=audit&lang=en) | [Native-RUA clocks](../papers/evaluation/native-rua-robodojo-clock.md) · [PyRUA-Coder scoring](../papers/evaluation/pyrua-robolab-audit.md) | Does physics advance while the model thinks? Can a run earn full progress without finishing the lift? Check both before comparing scores. |
+
+## How to read an improvement claim
+
+1. **Match the starting conditions.** Write down camera views, calibration, action interface, initial tools, retry limits and any state available only in simulation. Keep training layouts separate from test layouts.
+2. **Account for practice.** Compare [RAX](../papers/agent/2610.22496.md) and [ENPIRE](../papers/agent/2606.19980.md). Report elapsed time alongside total robot hours, parallel workers, resets and human interventions.
+3. **Test what survives.** Freeze the program, policy or memory. Compare the same starting states with and without it, and count both recoveries and lost successes. [RUA-Forget](../papers/agent/2612.41181.md) gives a concrete reason to split the results by state. Clearing old dialogue can help after a slip and hurt while a grasp still holds.

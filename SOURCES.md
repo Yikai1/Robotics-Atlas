@@ -1,16 +1,27 @@
-# 来源与方法
+# Sources and editorial method
 
-## 收录范围
+## Coverage on 29 December 2026
 
-首版参考了 [Robot-Agent-Atlas](https://github.com/lylechan42/Robot-Agent-Atlas/tree/90bc3c189bc8f3d4acc93b4846155d2a5e3a133a) 的公开论文索引及文献关系。对应 2026 年 12 月 29 日的 887 个论文或报告节点，合并 Uni-MemRSI 两个版本后为 886 项。每项带原始出处。来源标记 `atlas-index` 仅表示从该书目发现。
+[Robot-Agent-Atlas](https://github.com/lylechan42/Robot-Agent-Atlas/tree/90bc3c189bc8f3d4acc93b4846155d2a5e3a133a) provides a public [index](https://github.com/lylechan42/Robot-Agent-Atlas/blob/90bc3c189bc8f3d4acc93b4846155d2a5e3a133a/data/communities.tsv) of 887 papers and reports. Two Uni-MemRSI records refer to one work, leaving 886 unique entries here. The original report link remains available alongside the arXiv paper. StreamingRUA, RUA-Arena, SkydivetoLab and LoopRUA use their arXiv IDs locally. The upstream project's 284 code, data and other resource nodes are excluded from paper counts.
 
-另补 125 项有公开出处的工作及 46 篇运动控制专题论文，BeyondMimic 在这两组中重合，合并为一个条目。公开书目、直接引用与文献位置可以回到各自的原始来源核查。7 个项目仅能确认公开入口，未填写发布日期。
+The first edition added 170 other works. This edition adds 26 earlier contributions from 2017–2024. The RUA collection comprises the 886 matched works, five further agent studies and these 26 foundations. For example, Voyager and ReAct provide background on tool use and memory. Their inclusion does not imply a physical robot experiment.
 
-本仓库独立实现阅读器、主题划分、相似度与布局。没有打包上游阅读器、模型向量、评语、论文 PDF 和项目资源。参见[上游来源与复用说明](https://github.com/lylechan42/Robot-Agent-Atlas/blob/90bc3c189bc8f3d4acc93b4846155d2a5e3a133a/docs/sources.md)。论文、项目与数据各自遵循原发布方的条款。
+The nine RUA clusters follow the upstream research communities. A separate, locally maintained [taxonomy](scripts/taxonomy.json) assigns each record to one of ten areas and a single subfield. RUA and RDA tags describe roles and can overlap. The broad collection also includes studies with neither role. Search tags remain available across areas.
 
-## 如何解读连线
+## Reading priority and evidence
 
-- 实线按 `cites` 构建，方向为当前论文指向其参考文献。反向索引自动生成。带定位链接的关系提供参考文献或证据所在的页面。缺少定位的上游书目关系需要进一步复核。不同版本的参考文献序号可能变化。
-- 相似工作按技术标签、英文题名词和共同引用做加权余弦相似度，常见词降权，同主方向略微加权，每项至多展示 12 个邻居。相似关系不代表论文之间存在引用。
-- 总图以主方向为中心并按关系调整位置。专题以主要技术主题分区，其他交叉主题可单独过滤。距离和节点大小不能用于判断方法优劣。
-- 文献库以可追溯的资料为主。索引记录未必经过逐篇全文审查。若发现同名异文、时间或引用错误，可提供原文链接、章节或表号用于纠正。
+Matched entries initially follow the public reading priorities at the pinned revision. Those 80 S/A selections are joined by 20 additional first reads across robotics. For the additional records we prioritized reusable technical baselines and controlled comparisons across areas. Examples include RMA for online motor adaptation, LM-Nav for grounded navigation, and the pair of SayCan and Code as Policies for action interfaces. The global S+A budget is 100. Reconsider the closest current pick when promoting another study. A paper may remain useful as a specialist reference regardless of priority.
+
+For matched entries, `trace.node` identifies the upstream record, `trace.url` opens the evidence location, and `trace.peer` points to a comparison. The upstream review depth records discovery (L0), abstract or project overview (L1), paper and experimental conditions (L2), implementation or data checks (L3), or independent verification of a particular claim (L4). These are the upstream reviewers' checks. The [original reviews](https://github.com/lylechan42/Robot-Agent-Atlas/blob/90bc3c189bc8f3d4acc93b4846155d2a5e3a133a/data/paper-reviews.tsv) give their reasoning and limitations.
+
+The English and Chinese ideas are new editorial summaries based on public bibliographic records, study descriptions and selected primary sources. The 100 opening selections were checked against their abstracts, reports or project pages. Other entries have varying verification depth. No claim is made of a full-text review or replication of every result. The 32 comparison notes describe a difference and suggest a check. Proposed checks are separate from reported experiments. Earlier Chinese notes are preserved as supplementary text in the source Markdown.
+
+## Links and layout
+
+A citation follows the citing paper to its reference. The 26 new records connect to the catalog through 288 additional links, matched by normalized full titles in arXiv HTML bibliographies, with links to the relevant bibliography entries. Some earlier links lack a direct locator. Versions can change reference numbering. The similarity view uses inverse-frequency-weighted tags, title words and shared references, with a small same-area bonus and up to twelve neighbors per work. Similarity does not establish a citation. The overall layout combines area centers with link forces. Collection and area views group records by primary cluster or subfield.
+
+## Attribution
+
+Thanks to [lylechan42](https://github.com/lylechan42/Robot-Agent-Atlas) for the research index, role annotations, community structure, reading priorities and evidence pointers. See the upstream [sources and reuse statement](https://github.com/lylechan42/Robot-Agent-Atlas/blob/90bc3c189bc8f3d4acc93b4846155d2a5e3a133a/docs/sources.md). This independent reader links to the original analyses. It does not bundle the upstream reader, review prose, vectors, PDFs, code releases or datasets. External works remain subject to their own terms.
+
+For a correction, supply the work ID, a source link and the relevant section, table or reference number.
