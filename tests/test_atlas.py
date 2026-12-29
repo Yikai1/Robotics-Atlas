@@ -22,7 +22,8 @@ class Catalog(unittest.TestCase):
         self.assertEqual(len(self.p), len(self.ids))
         self.assertEqual(len(self.p), len(list((ROOT / "papers").glob("*/*.md"))))
         self.assertGreaterEqual(len(self.p), 1056)
-        self.assertEqual(len(self.data["groups"]), 10)
+        self.assertEqual(len(self.data["groups"]), 8)
+        self.assertEqual(sum(map(len, self.data["tracks"].values())), 24)
         for p in self.p:
             self.assertTrue((ROOT / p["path"]).is_file())
             self.assertTrue(0 <= p["x"] <= 1 and 0 <= p["y"] <= 1)
@@ -53,15 +54,48 @@ class Catalog(unittest.TestCase):
         self.assertTrue(any({"RDA", "RUA"}.isdisjoint(r["tags"]) for r in rua))
         self.assertEqual(self.p[self.ids["2611.18562"]]["rua"], "control")
         self.assertNotIn("rua", self.p[self.ids["2107.04034"]])
-        self.assertEqual(self.p[self.ids["2107.04034"]]["area"], "locomotion")
+        self.assertEqual(self.p[self.ids["2107.04034"]]["area"], "control")
         self.assertGreaterEqual(
-            sum(len(r["evidence"]) for r in self.p if r["area"] == "locomotion"), 266
+            sum(len(r["evidence"]) for r in self.p if "运动与全身控制" in r["tags"]), 266
         )
         for area, names in self.data["tracks"].items():
-            self.assertTrue(3 <= len(names) <= 4)
+            self.assertTrue(2 <= len(names) <= 4)
             self.assertEqual(
                 set(names), {r["track"] for r in self.p if r["area"] == area}
             )
+
+    def test_simulation(self):
+        sim = [p for p in self.p if p.get("simulation")]
+        self.assertGreaterEqual(len(sim), 252)
+        self.assertEqual(len(build.SIMULATION), 8)
+        self.assertEqual({p["simulation"] for p in sim}, set(build.SIMULATION))
+        self.assertEqual({p["simulation"] for p in sim if p["grade"] in "SA"}, set(build.SIMULATION))
+        self.assertGreaterEqual(sum("rua" in p for p in sim), 186)
+        self.assertTrue(any("rua" not in p for p in sim))
+        self.assertTrue(any(p["area"] != "simulation" for p in sim))
+        self.assertEqual(self.p[self.ids["2611.18562"]]["simulation"], "transfer")
+        self.assertEqual(self.p[self.ids["2610.28585"]]["simulation"], "scene")
+        self.assertGreaterEqual(sum("simulation" in self.p[self.ids[c["id"]]]
+                                    for p in sim for c in p.get("comparisons", [])), 19)
+        self.assertEqual(build.SIMULATION, self.data["simulationClusters"])
+        self.assertEqual(build.FACETS, self.data["facets"])
+        for p in self.p:
+            if "secondary" in p:
+                self.assertIn(p["secondary"], build.AREAS)
+                self.assertNotEqual(p["secondary"], p["area"])
+            if "validation" in p:
+                self.assertTrue(set(p["validation"]) <= {"sim", "hardware"})
+        for dim in build.FACETS.values():
+            for _, _, tags in dim.values():
+                self.assertTrue(any(set(tags).intersection(p["tags"]) for p in self.p))
+
+    def test_doc_links(self):
+        import re
+        for md in [*ROOT.glob("*.md"), *(ROOT / "guides").glob("*.md")]:
+            for target in re.findall(r"\]\(([^)]+)\)", md.read_text()):
+                if target.startswith(("https://", "http://", "#")):
+                    continue
+                self.assertTrue((md.parent / target.split("#")[0]).exists(), (md, target))
 
     def test_reading_priority_and_ideas(self):
         self.assertEqual(set(r["grade"] for r in self.p), set("SABC"))

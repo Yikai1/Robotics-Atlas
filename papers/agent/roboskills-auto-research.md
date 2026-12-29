@@ -7,7 +7,7 @@ area: "agent"
 topics: ["研发智能体", "自我改进", "RDA"]
 source: "https://openrobokit.com/roboskills/#auto-research"
 origin: "public-source"
-track: "skills"
+track: "tools"
 grade: "C"
 rua: "skills"
 idea: {"en": "Task descriptions seed candidate skills that are repeatedly tested and compared in simulation to select working implementations.", "zh": "把任务描述转成一批候选技能，在仿真中重复执行并对照结果，自动筛选可行的实现。"}

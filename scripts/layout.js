@@ -2,18 +2,18 @@ const fs = require('fs'),
   data = JSON.parse(fs.readFileSync(0, 'utf8')),
   papers = data.papers,
   p = papers;
-const hubs = [
-  [453, 400, 236],
-  [184, 735, 168],
-  [735, 791, 142],
-  [511, 856, 104],
-  [820, 199, 129],
-  [112, 397, 86],
-  [124, 136, 87],
-  [556, 86, 84],
-  [832, 501, 185],
-  [296, 89, 115],
-];
+// Key regions by stable area IDs so reordering the sidebar preserves the map.
+const locations = {
+  agent: [438, 402, 222],
+  simulation: [185, 744, 140],
+  policy: [645, 822, 171],
+  control: [830, 205, 110],
+  data: [108, 395, 104],
+  perception: [126, 112, 88],
+  evaluation: [852, 518, 210],
+  systems: [457, 75, 108],
+};
+const hubs = data.areas.map((id) => locations[id]);
 let seed = 94;
 const random = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
 let deg = p.map((x) => x.cites.length);
@@ -70,7 +70,7 @@ for (let step = 0; step < 320; step++) {
       dx = a.u - a.x,
       dy = a.v - a.y,
       rad = Math.hypot(dx, dy) / a.r;
-    let f = (a.g === 0 ? 0.033 : 0.023) + Math.max(0, rad - 0.83) * 0.16;
+    let f = (data.areas[a.g] === 'agent' ? 0.033 : 0.023) + Math.max(0, rad - 0.83) * 0.16;
     let k = 1.25 * (1 - step / 340);
     a.x += k * Math.max(-4, Math.min(4, a.fx + dx * f));
     a.y += k * Math.max(-4, Math.min(4, a.fy + dy * f));

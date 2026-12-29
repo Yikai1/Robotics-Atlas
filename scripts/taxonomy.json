@@ -1,184 +1,138 @@
 {
   "areas": {
-    "agent": {
-      "name": "Robot Agents",
+    "perception": {
+      "name": "Perception & World Modeling",
       "tracks": {
-        "planning": [
-          "Planning & interfaces",
-          "规划与执行接口"
+        "geometry": [
+          "Geometry & state estimation",
+          "几何与状态估计"
         ],
-        "skills": [
-          "Training & skill learning",
-          "模型训练与技能开发"
+        "active": [
+          "Grounding & active perception",
+          "目标定位与主动感知"
         ],
-        "memory": [
-          "Memory & adaptation",
-          "记忆与持续改进"
-        ],
-        "feedback": [
-          "Feedback & recovery",
-          "反馈与失败恢复"
+        "prediction": [
+          "Dynamics prediction",
+          "动态与后果预测"
         ]
       }
     },
-    "simulation": {
-      "name": "Simulation & Transfer",
+    "agent": {
+      "name": "Task Planning & Reasoning",
       "tracks": {
-        "scene": [
-          "Scene reconstruction",
-          "场景重建与资产"
-        ],
-        "physics": [
-          "Physics & calibration",
-          "物理建模与校准"
-        ],
-        "transfer": [
-          "Transfer & validation",
-          "迁移与验证"
+        "planning": [
+          "Planning & skill selection",
+          "任务分解与技能选择"
         ],
         "tools": [
-          "Platforms & data",
-          "平台与数据生成"
+          "Programming & tools",
+          "编程与工具编排"
+        ],
+        "feedback": [
+          "Monitoring & recovery",
+          "在线监控与恢复"
+        ],
+        "memory": [
+          "Memory & self-improvement",
+          "记忆与经验改进"
         ]
       }
     },
     "policy": {
-      "name": "VLA & Policy Learning",
+      "name": "Policy Learning & Adaptation",
       "tracks": {
-        "vla": [
-          "Models & transfer",
-          "基础模型与迁移"
+        "models": [
+          "Policy & action representations",
+          "策略架构与动作表示"
         ],
-        "demos": [
-          "Data & demonstrations",
-          "示范与数据筛选"
+        "imitation": [
+          "Imitation & distillation",
+          "示范学习与蒸馏"
         ],
         "learning": [
-          "Training & correction",
-          "训练与纠错"
-        ]
-      }
-    },
-    "manipulation": {
-      "name": "Manipulation",
-      "tracks": {
-        "dex": [
-          "Dexterous hands",
-          "灵巧手操作"
-        ],
-        "grasp": [
-          "Grasping & perception",
-          "抓取与感知"
-        ],
-        "touch": [
-          "Touch & contact",
-          "触觉与接触"
-        ],
-        "mobile": [
-          "Bimanual & mobile",
-          "双臂与移动操作"
-        ]
-      }
-    },
-    "locomotion": {
-      "name": "Locomotion & WBC",
-      "tracks": {
-        "gait": [
-          "Gaits & terrain",
-          "步态与地形适应"
-        ],
-        "motion": [
-          "Tracking & transfer",
-          "动作跟踪与迁移"
-        ],
-        "whole": [
-          "Whole-body control",
-          "全身控制与操作"
+          "Rewards, RL & adaptation",
+          "奖励、强化学习与策略更新"
         ]
       }
     },
     "control": {
-      "name": "Planning & Control",
+      "name": "Motion Planning & Control",
       "tracks": {
         "motion": [
-          "Motion & kinematics",
-          "运动规划与运动学"
+          "Motion planning & IK",
+          "路径、轨迹与逆运动学"
         ],
-        "rl": [
-          "Policy optimization",
-          "策略优化与控制"
+        "whole": [
+          "Tracking & whole-body control",
+          "运动跟踪与全身控制"
         ],
-        "reward": [
-          "Rewards & value",
-          "奖励与价值估计"
+        "contact": [
+          "Grasping & contact control",
+          "抓取与接触控制"
         ]
       }
     },
-    "perception": {
-      "name": "Perception & World Models",
+    "data": {
+      "name": "Data & Demonstrations",
       "tracks": {
-        "prediction": [
-          "World models",
-          "世界模型"
+        "collection": [
+          "Collection & teleoperation",
+          "采集与示教"
         ],
-        "geometry": [
-          "3D perception",
-          "三维感知"
+        "synthetic": [
+          "Synthesis & augmentation",
+          "合成与增广"
         ],
-        "active": [
-          "Active vision",
-          "主动视觉"
+        "curation": [
+          "Curation & correction",
+          "筛选、标注与纠错"
         ]
       }
     },
-    "navigation": {
-      "name": "Navigation",
+    "simulation": {
+      "name": "Simulation & Dynamics",
       "tracks": {
-        "vision": [
-          "Visual navigation",
-          "视觉导航"
+        "scene": [
+          "Assets & interactive scenes",
+          "资产与交互场景"
         ],
-        "spatial": [
-          "Memory & reasoning",
-          "空间推理与记忆"
+        "physics": [
+          "Physics engines & simulators",
+          "物理引擎与模拟器"
         ],
-        "eval": [
-          "Navigation tests",
-          "导航评测"
-        ]
-      }
-    },
-    "evaluation": {
-      "name": "Evaluation & Safety",
-      "tracks": {
-        "bench": [
-          "Benchmarks",
-          "任务与基准"
-        ],
-        "audit": [
-          "Audits & generalization",
-          "结果复核与泛化"
-        ],
-        "safe": [
-          "Verification & safety",
-          "执行验证与安全"
+        "calibration": [
+          "System ID & calibration",
+          "系统辨识、校准与偏差补偿"
         ]
       }
     },
     "systems": {
-      "name": "Systems & Inference",
+      "name": "Systems & Deployment",
       "tracks": {
-        "latency": [
-          "Inference efficiency",
-          "推理与部署加速"
-        ],
-        "online": [
-          "Real-time interaction",
-          "实时交互"
-        ],
         "runtime": [
-          "Infrastructure",
-          "运行环境与框架"
+          "Infrastructure & integration",
+          "训练基础设施与系统集成"
+        ],
+        "latency": [
+          "Real-time inference & scheduling",
+          "实时推理与调度"
+        ]
+      }
+    },
+    "evaluation": {
+      "name": "Evaluation & Analysis",
+      "tracks": {
+        "bench": [
+          "Benchmarks & protocols",
+          "基准与测试协议"
+        ],
+        "audit": [
+          "Metrics, risks & reliability",
+          "指标、风险与可信度"
+        ],
+        "analysis": [
+          "Ablations & failure analysis",
+          "对照实验与失效分析"
         ]
       }
     }
@@ -281,6 +235,385 @@
       "hint": [
         "Check the evaluation code, denominator, retry rules and stopping conditions. Replay identical logs through both scorers where possible.",
         "逐项核对评分代码、分母、重试与终止规则。条件允许时，用两个评分器重算同一批日志。"
+      ]
+    }
+  },
+  "simulationClusters": {
+    "scene": {
+      "name": "Real2Sim & Scene Reconstruction",
+      "question": [
+        "Can a reconstructed scene replay a real interaction?",
+        "重建的场景能重放真实操作吗？"
+      ],
+      "hint": [
+        "Start with the same recording and robot commands. Compare pose drift and contact timing after replay, then try a new camera view or a different grasp to expose geometry that the recording did not constrain.",
+        "用同一段录像和机器人指令回放，比较位姿漂移和首次接触时刻。再换个视角或抓法，检查原录像没有约束到的几何细节。"
+      ]
+    },
+    "assets": {
+      "name": "Assets & Task Generation",
+      "question": [
+        "Can the robot operate the generated object?",
+        "生成的物体能按任务要求操作吗？"
+      ],
+      "hint": [
+        "For a drawer, test joint limits, collisions and handle reachability before retrying with a different layout. Count failures to load, unreachable starts and failed interactions separately.",
+        "以抽屉为例，先查关节限位、碰撞和把手可达性，再更换布局重试。分别统计加载失败、初始位置不可达和交互失败。"
+      ]
+    },
+    "physics": {
+      "name": "Physics, Contact & Touch",
+      "question": [
+        "What changes when the simulator takes a larger step?",
+        "增大仿真步长会丢失哪些接触细节？"
+      ],
+      "hint": [
+        "Replay identical pushes with several step sizes. Compare penetration, slip onset and measured force or tactile response at matched times. Report simulation speed separately from rendering throughput.",
+        "在几个步长下回放同一组推压动作，对齐时间后比较穿透深度、起滑时刻、接触力或触觉读数。分开报告物理仿真速度与渲染吞吐量。"
+      ]
+    },
+    "calibration": {
+      "name": "System ID & Calibration",
+      "question": [
+        "Which real measurements constrain the model?",
+        "哪些实测信号能区分不同的误差来源？"
+      ],
+      "hint": [
+        "Use different speeds and loads to separate friction, inertia and actuator delay. Reserve an unseen motion for checking both short-term predictions and drift over a full trajectory.",
+        "用不同速度和负载下的运动区分摩擦、惯量和执行器延迟。留出一组未参与辨识的动作，同时检查短时预测误差和整段轨迹漂移。"
+      ]
+    },
+    "world": {
+      "name": "Simulators & World Models",
+      "question": [
+        "Can a policy keep interacting with this environment?",
+        "策略能在这个环境里持续闭环执行吗？"
+      ],
+      "hint": [
+        "Restart from one state and vary the next action. Track whether observations, contacts and robot state stay consistent across steps. Compare completed rollouts per second at the same control rate.",
+        "从同一状态出发，只改下一步动作，逐步核对画面、接触和机器人状态能否保持一致。固定控制频率后，比较每秒能完成多少次完整试跑。"
+      ]
+    },
+    "demos": {
+      "name": "Synthetic Data & Recovery",
+      "question": [
+        "Do synthetic demonstrations teach recovery?",
+        "仿真生成的示范能教会策略从错误中恢复吗？"
+      ],
+      "hint": [
+        "Compare clean demonstrations with trajectories repaired at the first deviation. Match the student and data budget, then test on new perturbations and record how often it finishes without a second intervention.",
+        "对比无失误示范与首次偏离后修复的轨迹。固定学生策略和数据量，再加入未见过的扰动，统计无需再次接管就能完成任务的比例。"
+      ]
+    },
+    "transfer": {
+      "name": "Training & Sim2Real",
+      "question": [
+        "What survives the move from simulation to hardware?",
+        "仿真中习得的能力有多少能迁移到真机？"
+      ],
+      "hint": [
+        "Check which simulator signals are available at deployment. Compare fixed and randomized environments under the same compute budget. Separate direct transfer from results after real-world tuning.",
+        "先列出部署时还能读到哪些仿真训练信号。固定算力预算，比较固定环境和随机化环境，再分别报告直接迁移和真机微调后的表现。"
+      ]
+    },
+    "validation": {
+      "name": "Simulation Evaluation",
+      "question": [
+        "Does success in simulation predict success on hardware?",
+        "仿真成绩能预测真机表现吗？"
+      ],
+      "hint": [
+        "Match initial states, clocks and scoring rules. Check whether the same trials succeed and whether the policy ranking agrees. Use repeated hardware runs to estimate how much variation is intrinsic to the task.",
+        "对齐起点、时钟和评分规则。先看同一轮试验的成败能否对上，再比较多种策略的排名。重复真机试验，估计任务本身的波动。"
+      ]
+    }
+  },
+  "facets": {
+    "task": {
+      "manipulation": [
+        "Manipulation",
+        "操作",
+        [
+          "机器人操作",
+          "移动操作",
+          "双臂操作",
+          "接触操作",
+          "灵巧操作",
+          "动态操作",
+          "操作技能",
+          "工业操作",
+          "装配",
+          "抓取规划"
+        ]
+      ],
+      "mobile": [
+        "Mobile manipulation",
+        "移动操作",
+        [
+          "移动操作"
+        ]
+      ],
+      "dexterous": [
+        "Dexterous manipulation",
+        "灵巧操作",
+        [
+          "灵巧操作"
+        ]
+      ],
+      "locomotion": [
+        "Locomotion & WBC",
+        "行走与全身运动",
+        [
+          "运动与全身控制",
+          "Locomotion RL",
+          "步态学习",
+          "步态控制",
+          "视觉跑酷",
+          "跌倒恢复",
+          "人形全身控制",
+          "运动跟踪",
+          "全身控制"
+        ]
+      ],
+      "navigation": [
+        "Navigation",
+        "导航",
+        [
+          "导航",
+          "视觉导航"
+        ]
+      ],
+      "contact": [
+        "Contact & assembly",
+        "接触与装配",
+        [
+          "接触操作",
+          "装配",
+          "力控",
+          "触觉感知",
+          "触觉仿真"
+        ]
+      ],
+      "recovery": [
+        "Failure recovery",
+        "失败恢复与纠错",
+        [
+          "失败恢复",
+          "闭环纠错",
+          "纠错示范"
+        ]
+      ]
+    },
+    "body": {
+      "humanoid": [
+        "Humanoid",
+        "人形",
+        [
+          "人形",
+          "人形控制",
+          "人形全身控制"
+        ]
+      ],
+      "quadruped": [
+        "Quadruped",
+        "四足",
+        [
+          "四足"
+        ]
+      ],
+      "biped": [
+        "Biped",
+        "双足",
+        [
+          "双足"
+        ]
+      ],
+      "bimanual": [
+        "Bimanual",
+        "双臂",
+        [
+          "双臂操作"
+        ]
+      ],
+      "hand": [
+        "Dexterous hand",
+        "灵巧手",
+        [
+          "灵巧手"
+        ]
+      ],
+      "arm": [
+        "Robot arm",
+        "机械臂",
+        [
+          "机械臂"
+        ]
+      ],
+      "multi": [
+        "Multi-robot",
+        "多机器人",
+        [
+          "多机协作",
+          "多机器人协作"
+        ]
+      ]
+    },
+    "method": {
+      "rl": [
+        "RL",
+        "强化学习",
+        [
+          "强化学习",
+          "残差强化学习",
+          "Locomotion RL"
+        ]
+      ],
+      "imitation": [
+        "Imitation learning",
+        "模仿学习",
+        [
+          "示范学习",
+          "模仿学习",
+          "DAgger"
+        ]
+      ],
+      "vla": [
+        "VLA",
+        "VLA",
+        [
+          "VLA"
+        ]
+      ],
+      "world": [
+        "World models",
+        "世界模型",
+        [
+          "世界模型"
+        ]
+      ],
+      "sysid": [
+        "System identification",
+        "系统辨识",
+        [
+          "系统辨识"
+        ]
+      ],
+      "wbc": [
+        "Whole-body control",
+        "全身控制",
+        [
+          "人形全身控制",
+          "全身控制"
+        ]
+      ],
+      "mpc": [
+        "MPC",
+        "模型预测控制",
+        [
+          "模型预测控制"
+        ]
+      ],
+      "diffusion": [
+        "Diffusion",
+        "扩散方法",
+        [
+          "引导扩散",
+          "扩散策略"
+        ]
+      ],
+      "code": [
+        "Code as policies",
+        "代码即策略",
+        [
+          "代码即策略"
+        ]
+      ],
+      "harness": [
+        "Harnesses",
+        "Harness 编排",
+        [
+          "Harness 编排"
+        ]
+      ],
+      "simulation": [
+        "Physics simulation",
+        "物理仿真",
+        [
+          "物理仿真",
+          "触觉仿真",
+          "仿真平台"
+        ]
+      ]
+    },
+    "transfer": {
+      "real2sim": [
+        "Real2Sim",
+        "Real2Sim",
+        [
+          "Real2Sim"
+        ]
+      ],
+      "sim2real": [
+        "Sim2Real",
+        "Sim2Real",
+        [
+          "Sim2Real"
+        ]
+      ],
+      "embodiment": [
+        "Cross-embodiment",
+        "跨本体迁移",
+        [
+          "跨本体迁移"
+        ]
+      ],
+      "sim2sim": [
+        "Sim2Sim",
+        "跨仿真器",
+        [
+          "跨仿真器",
+          "跨仿真器验证"
+        ]
+      ],
+      "generalization": [
+        "Cross-task",
+        "跨任务泛化",
+        [
+          "跨任务泛化"
+        ]
+      ]
+    },
+    "focus": {
+      "safety": [
+        "Safety",
+        "安全",
+        [
+          "安全约束"
+        ]
+      ],
+      "feedback": [
+        "Execution checks",
+        "执行验证",
+        [
+          "执行验证"
+        ]
+      ],
+      "data": [
+        "Demonstration quality",
+        "示范质量",
+        [
+          "数据筛选",
+          "示范质量",
+          "示范生成",
+          "纠错示范"
+        ]
+      ],
+      "review": [
+        "Surveys",
+        "综述",
+        [
+          "综述与分类"
+        ]
       ]
     }
   }

@@ -9,7 +9,7 @@ source: "https://github.com/Littleor/RUA-Leaderboards/blob/57242689c4e368fc5459e
 origin: "atlas-index"
 cites: ["2612.21840"]
 evidence: {"2612.21840": "https://github.com/Littleor/RUA-Leaderboards/blob/57242689c4e368fc5459e94ab8702502eec6e06a/README.md#L150-L164"}
-track: "audit"
+track: "analysis"
 grade: "B"
 rua: "audit"
 trace: {"node": "rua-leaderboard-libero", "depth": "L3", "url": "https://github.com/Littleor/RUA-Leaderboards/blob/57242689c4e368fc5459e94ab8702502eec6e06a/README.md#L40-L77", "peer": "2612.21840"}

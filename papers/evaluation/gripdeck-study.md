@@ -7,7 +7,7 @@ area: "evaluation"
 topics: ["结果复核", "动作接口", "机器人操作", "RUA"]
 source: "https://github.com/sfliucug-tech/Skydive-GripDeck/blob/4e94e931c6806bfc0042725e0bd8aaea682fbb3e/README.md"
 origin: "atlas-index"
-track: "audit"
+track: "analysis"
 grade: "B"
 rua: "long"
 trace: {"node": "gripdeck-study", "depth": "L3", "url": "https://github.com/sfliucug-tech/Skydive-GripDeck/blob/4e94e931c6806bfc0042725e0bd8aaea682fbb3e/README.md", "peer": "2611.31115"}

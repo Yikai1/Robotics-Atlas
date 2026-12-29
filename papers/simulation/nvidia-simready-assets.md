@@ -11,6 +11,7 @@ track: "scene"
 grade: "C"
 idea: {"en": "Everyday and industrial objects are packaged as loadable USD assets for assembling robot manipulation scenes.", "zh": "把日用和工业物件整理成可直接加载的 USD 资产，便于组合不同机器人操作场景。"}
 cites: []
+simulation: "assets"
 ---
 
 # NVIDIA SimReady Assets

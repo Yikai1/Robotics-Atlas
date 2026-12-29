@@ -7,7 +7,7 @@ area: "evaluation"
 topics: ["执行验证", "场景生成"]
 source: "https://github.com/tsinghua-fib-lab/chamber/blob/bd09d29ce740fedce018b80076ef706b426e251f/reports/live_model_eval.md#L39-L54"
 origin: "atlas-index"
-track: "safe"
+track: "audit"
 grade: "B"
 rua: "sim"
 trace: {"node": "chamber", "depth": "L3", "url": "https://github.com/tsinghua-fib-lab/chamber/blob/bd09d29ce740fedce018b80076ef706b426e251f/reports/live_model_eval.md#L39-L54", "peer": "2611.12177"}

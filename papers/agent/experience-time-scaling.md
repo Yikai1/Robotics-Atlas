@@ -7,7 +7,7 @@ area: "agent"
 topics: ["技能库", "仿真预演", "RDA"]
 source: "https://experience-time-scaling.github.io/"
 origin: "public-source"
-track: "skills"
+track: "memory"
 grade: "B"
 rua: "skills"
 idea: {"en": "A frozen model stores solutions as code and skills that later interactions can reuse and refine.", "zh": "保持模型权重不变，把交互中积累的解法写成代码和技能，让后续任务在此基础上继续改进。"}

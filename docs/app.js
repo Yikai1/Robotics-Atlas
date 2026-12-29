@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id),
   on = (id, fn) => $(id).addEventListener('click', fn);
 const graphic = {
+  cube: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/>',
   network:
     '<path d="m7 7 9 2m-9 0 2 7m3 1 5-5"/><circle cx="5.5" cy="6" r="3"/><circle cx="18" cy="10" r="3"/><circle cx="10" cy="19" r="3"/>',
   library: '<path d="M3 4h4v16H3zm7 0v16m4-15 4-1 4 15-4 1z"/>',
@@ -31,7 +32,18 @@ const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
-const { papers: P, groups: G, areas, tracks, clusters, translations, repo, credit } = window.ATLAS;
+const {
+  papers: P,
+  groups: G,
+  areas,
+  tracks,
+  clusters,
+  simulationClusters,
+  facets,
+  translations,
+  repo,
+  credit,
+} = window.ATLAS;
 const baseURL = repo ? 'https://github.com/' + repo : '';
 if (baseURL) {
   $('repo').hidden = false;
@@ -59,6 +71,7 @@ const normalize = (s) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[\s·:_.\-–/|｜]+/g, '');
 const lookup = new Map(P.map((p, i) => [p.id, i]));
+const collections = { rua: clusters, simulation: simulationClusters };
 const home = lookup.get('2611.18562');
 const mobile = matchMedia('(max-width:760px)');
 const gradeOrder = ['S', 'A', 'B', 'C'];
@@ -81,6 +94,13 @@ P.forEach((p, i) => {
     ...p.tags.map((t) => translations[t]),
     ...tracks[p.area][p.track],
     clusters[p.rua]?.name,
+    simulationClusters[p.simulation]?.name,
+    p.secondary && G[areas.indexOf(p.secondary)],
+    ...Object.values(facets).flatMap((opts) =>
+      Object.values(opts)
+        .filter(([, , tags]) => tags.some((t) => p.tags.includes(t)))
+        .flatMap(([en, zh]) => [en, zh]),
+    ),
   ];
   p.key = normalize(keywords.join(' '));
 });
@@ -110,6 +130,8 @@ let lang = 'en',
   scope = 'all',
   grade = 'SA',
   role = '',
+  extra = {},
+  secondary = false,
   topic = '',
   track = '',
   cluster = '',
@@ -128,6 +150,33 @@ let lang = 'en',
 const t = (en, zh) => (lang === 'zh' ? zh : en);
 const local = (pair) => t(...pair);
 const tag = (tg) => t(translations[tg], tg);
+const collectionTitle = (k) =>
+  k === 'rua' ? t('RUA collection', 'RUA 专题') : t('Simulation collection', 'Simulation 仿真专题');
+const activeGroups = () => collections[scope];
+const guide = (k) =>
+  external(
+    baseURL + '/blob/main/guides/' + k + t('', '-zh') + '.md',
+    (k === 'rua' ? 'RUA' : 'Simulation') + t(' reading guide ↗', ' 阅读指南 ↗'),
+  );
+const isCore = (p) => p.tags.includes('RUA') || p.tags.includes('RDA');
+const collectionGrade = () =>
+  scope === 'rua' && !role && !isCompare() && screenMode !== 'star' ? 'core' : 'SA';
+const gradeLabel = (g) =>
+  g === 'all' ? t('All', '全部') : g === 'SA' ? 'S + A' : g === 'core' ? t('Core', '核心') : g;
+const viewHome = () => (scope === 'simulation' ? lookup.get('2610.28585') : home);
+const facetLabels = {
+  task: ['Task', '任务'],
+  body: ['Embodiment', '本体'],
+  method: ['Method', '方法'],
+  transfer: ['Transfer', '迁移'],
+  validation: ['Validation', '验证条件'],
+  focus: ['Focus', '关注问题'],
+};
+const validationNames = {
+  sim: ['Simulation trials', '仿真试验'],
+  hardware: ['Hardware trials', '实机试验'],
+  both: ['Both settings', '仿真与实机'],
+};
 const gradeText = () => ({
   S: t('Direction-setting', '值得改变研究路线'),
   A: t('Read first', '优先阅读'),
@@ -137,22 +186,33 @@ const gradeText = () => ({
 const badge = (p) => `<span class="grade grade-${p.grade}" title="${gradeText()[p.grade]}">${p.grade}</span>`;
 const external = (url, txt) => `<a href="${esc(url)}" target="_blank" rel="noopener">${txt}</a>`;
 const paperFromHash = () => lookup.get(location.hash.slice(1)) ?? -1;
-const inGrade = (p) => grade === 'all' || grade.includes(p.grade);
+const meetsPriority = (p, g) =>
+  g === 'core' ? isCore(p) && 'SA'.includes(p.grade) : g === 'all' || g.includes(p.grade);
+const inGrade = (p) => meetsPriority(p, grade);
 const inRole = (p) =>
   !role ||
-  (role === 'both'
-    ? p.tags.includes('RUA') && p.tags.includes('RDA')
-    : role === 'context'
-      ? !p.tags.includes('RUA') && !p.tags.includes('RDA')
-      : p.tags.includes(role));
-const inScope = (p) => scope === 'all' || !!p.rua;
+  (role === 'core'
+    ? isCore(p)
+    : role === 'both'
+      ? p.tags.includes('RUA') && p.tags.includes('RDA')
+      : role === 'context'
+        ? !p.tags.includes('RUA') && !p.tags.includes('RDA')
+        : p.tags.includes(role));
+const inScope = (p) => scope === 'all' || !!p[scope];
+const inArea = (p, i) => i < 0 || p.group === i || (secondary && p.secondary === areas[i]);
+const matchesFacet = (p, k, v) => {
+  if (k === 'validation') return v === 'both' ? p.validation?.length === 2 : p.validation?.includes(v);
+  return facets[k][v][2].some((tag) => p.tags.includes(tag));
+};
+const refined = (p) =>
+  (!topic || p.tags.includes(topic)) && Object.entries(extra).every(([k, v]) => matchesFacet(p, k, v));
 const inSection = (p) =>
   inScope(p) &&
   inRole(p) &&
-  (group < 0 || p.group === group) &&
-  (!topic || p.tags.includes(topic)) &&
-  (!cluster || p.rua === cluster) &&
-  (!track || p.track === track);
+  refined(p) &&
+  inArea(p, group) &&
+  (!cluster || p[scope] === cluster) &&
+  (!track || (p.group === group && p.track === track));
 const shown = (p) => inSection(p) && inGrade(p) && (screenMode !== 'star' || fav.has(p.id));
 const isCompare = () => screenMode === 'compare';
 function translate() {
@@ -174,10 +234,12 @@ function translate() {
   $('aboutText').innerHTML =
     `<p>${t('Start with S + A. Priorities help decide what to read and do not measure citation impact or experimental reliability.', '默认显示 S + A。分级用于安排阅读顺序，不能代替被引量或实验可信度。')}</p>
  <div class="scale">${gradeOrder.map((g) => `<span>${badge({ grade: g })} ${gradeText()[g]}</span>`).join('')}</div>
- <p>${t('The RUA collection includes runtime robot use (RUA), skill and tool development (RDA), and supporting research. One paper can have both roles. Each paper has a single primary cluster.', 'RUA 专题覆盖运行时操控机器人（RUA）、开发技能与工具（RDA）和相关基础研究。一项工作可以同时承担两种角色，在专题内只归入一个主类。')}</p>
+ <p>${t('Core shows S + A entries tagged RUA or RDA. The RUA collection includes runtime robot use (RUA), skill and tool development (RDA), and supporting research. One paper can have both roles. Each paper has a single primary cluster.', '「核心」展示带 RUA 或 RDA 标签的 S/A 级工作。RUA 专题覆盖运行时操控机器人（RUA）、开发技能与工具（RDA）和相关基础研究。一项工作可以同时承担两种角色，在专题内只归入一个主类。')}</p>
+ <p>${t('Simulation spans reconstruction, physics, calibration, interactive environments, synthetic data, transfer and evaluation. Select a collection to group papers by its questions. Both collections share the same paper records.', '仿真专题贯穿重建、物理、辨识、可交互环境、合成数据、迁移与评测。两大专题共享同一份研究记录。')}</p>
+ <p>${t('One primary area per work. Enable secondary areas to include another contribution. Filters intersect. Locomotion and manipulation are tasks. Safety and transfer can span several areas.', '每项工作只在一个主方向计数，交叉筛选可包含副方向。筛选条件取交集。行走、操作是任务，安全和迁移可以跨多个研究方向。')}</p>
  <p>${t('Solid links trace citations. Dashed links reflect tags, title words and shared references. Node size reflects citations within this catalog. Rings mark S papers. Saved items stay in this browser.', '实线表示引用，虚线根据标签、标题词和共同参考文献计算相似性。节点大小反映库内被引数，外环标记 S 级。收藏仅保存在当前浏览器。')}</p>
  <p>${external(credit, 'Robot-Agent-Atlas')} ${t('provides the reference index, initial priorities and evidence pointers for matched entries (29 Dec 2026). Its review depth describes checks by the source reviewers. The bilingual ideas and comparisons here are editorial summaries.', '提供匹配条目的书目、初始分级和证据定位（2026 年 12 月 29 日）。复核深度指原项目的核查范围。本站另行撰写了中英文要点和方法对照。')}</p>
- ${baseURL ? `<p>${external(baseURL + '/blob/main/SOURCES.md', t('Sources and methods', '来源与方法'))} · ${external(baseURL + '/blob/main/guides/rua' + t('', '-zh') + '.md', t('RUA reading guide', 'RUA 阅读指南'))}</p>` : ''}`;
+ ${baseURL ? `<p>${external(baseURL + '/blob/main/SOURCES.md', t('Sources and methods', '来源与方法'))} · ${guide('rua')} · ${guide('simulation')}</p>` : ''}`;
 }
 function saveBtn(p) {
   const active = fav.has(p.id),
@@ -284,23 +346,33 @@ function detail() {
   const isArxiv = /^\d{4}\.\d+$/.test(p.id);
   const share = t('Copy link', '复制链接'),
     close = t('Close', '关闭');
-  const family = p.rua && scope === 'rua' ? clusters[p.rua].name : G[p.group];
-  const hint = p.rua && scope === 'rua' ? clusters[p.rua] : null;
+  const hint = activeGroups()?.[p[scope]];
+  const family = hint?.name || G[p.group];
+  const others = Object.keys(collections).filter((k) => p[k] && k !== scope);
+  const relatedCollections = others.length
+    ? '<div class="collectionLinks">' +
+      others
+        .map((k) => '<button data-collection="' + k + '">' + collectionTitle(k) + ' ↗</button>')
+        .join('') +
+      '</div>'
+    : '';
   $('detail').innerHTML =
     `<div class="row dtop"><div class="type" style="--c:${p.c}">${dot(p.tint)}<span title="${esc(family)}">${esc(family)}</span></div>${saveBtn(p)}<button class="icon" id="share" aria-label="${share}" title="${share}">${icon('link')}</button><button class="icon" id="closeDetail" title="${close}" aria-label="${close}">${icon('x')}</button></div>
  <h2>${esc(p.name)}</h2>${p.name === p.title ? '' : `<p class="title" lang="en">${esc(p.title)}</p>`}
  <div class="meta">${badge(p)}${meta ? `<span>${esc(meta)}</span>` : ''}${isArxiv ? `<span>arXiv ${p.id}</span>` : ''}</div>
  <h3 class="kicker">${t('Core idea', '核心思路')}</h3><p class="summary">${esc(p.idea[lang])}</p>
  <div class="actions">${external(p.src, icon('file') + (isArxiv ? t('Read paper', '阅读论文') : t('Source', '原始来源')))}${record ? external(record, icon('repo') + t('Record', '研究记录')) : ''}</div>
+ ${relatedCollections}
+ ${p.validation ? '<p class="study">' + t('Validation', '验证条件') + ' · ' + p.validation.map((v) => local(validationNames[v])).join(' + ') + '</p>' : ''}
+ ${hint ? '<details class="guidance" ' + (cluster ? 'open' : '') + '><summary>' + esc(local(hint.question)) + '</summary><p>' + esc(local(hint.hint)) + '</p></details>' : ''}
  ${context(p)}
- <div class="tags"><button class="tag route" data-route="${p.i}">${esc(local(tracks[p.area][p.track]))}</button>${p.tags
-   .filter((k) => k !== 'Locomotion RL')
+ <div class="tags"><button class="tag route" data-route="${p.i}">${esc(local(tracks[p.area][p.track]))}</button>${p.secondary ? '<button class="tag minor" data-extraarea="' + esc(p.secondary) + '">' + t('Also', '副方向') + ' · ' + esc(G[areas.indexOf(p.secondary)]) + '</button>' : ''}${p.tags
    .map(
      (k) =>
        `<button class="tag ${topic === k ? 'active' : ''}" data-topic="${esc(k)}">${esc(tag(k))}</button>`,
    )
    .join('')}${p.report ? external(p.report, t('Report', '技术报告')) : ''}</div>
- ${hint ? `<details class="guidance"><summary>${esc(local(hint.question))}</summary><p>${esc(local(hint.hint))}</p></details>` : ''}
+
  <div class="relation"><div class="row"><h3>${t('Related work', '关联论文')}</h3>${screenMode !== 'graph' ? `<button id="locate">${icon('network')}${t('Map', '图谱定位')}</button>` : ''}</div><div class="tabs" id="tabs"></div><div id="related"></div></div>`;
   $('detail').scrollTop = 0;
   applyTab();
@@ -320,12 +392,14 @@ function permalink() {
     lang: lang === 'zh' ? lang : '',
     view: scope !== 'all' ? scope : '',
     section: screenMode !== 'graph' ? screenMode : '',
-    priority: grade !== 'SA' || screenMode === 'star' || isCompare() ? grade : '',
+    priority: grade !== 'SA' || scope === 'rua' || screenMode === 'star' || isCompare() ? grade : '',
     area: areas[group],
     track,
     cluster,
     role,
     topic,
+    secondary: secondary ? '1' : '',
+    ...extra,
     mode: mode !== 'cites' ? mode : '',
     sort: $('sort').value !== 'grade' ? $('sort').value : '',
   }))
@@ -342,23 +416,33 @@ function remember(push = false) {
 function clearSection() {
   group = -1;
   topic = track = cluster = role = '';
+  extra = {};
+  secondary = false;
   scope = 'all';
+  $('cross').open = false;
+  if (grade === 'core') grade = 'SA';
 }
 function reveal(p) {
-  if (!inSection(p)) {
-    topic = track = cluster = role = '';
-    group = -1;
-    if (!inScope(p)) scope = 'all';
-  }
-  if (!inGrade(p)) grade = 'all';
+  if (!inScope(p)) clearSection();
+  if (!inRole(p)) role = '';
+  if (!inArea(p, group)) group = -1;
+  if (cluster && cluster !== p[scope]) cluster = '';
+  if (track && (p.group !== group || p.track !== track)) track = '';
+  if (topic && !p.tags.includes(topic)) topic = '';
+  for (const [k, v] of Object.entries(extra)) if (!matchesFacet(p, k, v)) delete extra[k];
+  if (!inGrade(p)) grade = 'SA'.includes(p.grade) ? 'SA' : 'all';
   if (screenMode === 'star' && !fav.has(p.id)) screenMode = 'list';
-  if (isCompare() && !p.pairs.length) screenMode = 'list';
+  if (isCompare() && !hasPairIn(p, scope)) screenMode = 'list';
 }
 function readRoute() {
   const q = new URLSearchParams(location.search);
   clearSection();
   lang = q.get('lang') === 'zh' ? 'zh' : 'en';
-  scope = q.get('view') === 'rua' ? 'rua' : 'all';
+  scope = Object.hasOwn(collections, q.get('view'))
+    ? q.get('view')
+    : q.get('view') === 'sim'
+      ? 'simulation'
+      : 'all';
   screenMode = ['list', 'star', 'compare'].includes(q.get('section')) ? q.get('section') : 'graph';
   grade = ['SA', ...gradeOrder, 'all'].includes(q.get('priority'))
     ? q.get('priority')
@@ -366,24 +450,36 @@ function readRoute() {
       ? 'all'
       : 'SA';
   mode = q.get('mode') === 'near' ? 'near' : 'cites';
+  if (activeGroups() && Object.hasOwn(activeGroups(), q.get('cluster'))) cluster = q.get('cluster');
   if (scope === 'rua') {
-    if (Object.hasOwn(clusters, q.get('cluster'))) cluster = q.get('cluster');
-    if (['RUA', 'RDA', 'both', 'context'].includes(q.get('role'))) role = q.get('role');
-  } else {
-    group = areas.indexOf(q.get('area'));
-    // Legacy links now open the regular area.
-    if (q.get('view') === 'loco') {
-      group = areas.indexOf('locomotion');
-      grade = 'all';
-    }
-    if (group >= 0 && Object.hasOwn(tracks[areas[group]], q.get('track'))) track = q.get('track');
+    if (['core', 'RUA', 'RDA', 'both', 'context'].includes(q.get('role'))) role = q.get('role');
+    if (q.get('priority') === 'core' || (!q.has('priority') && grade === 'SA' && !q.has('role')))
+      grade = collectionGrade();
+  }
+  group = areas.indexOf(q.get('area'));
+  if (scope === 'all' && group >= 0 && Object.hasOwn(tracks[areas[group]], q.get('track')))
+    track = q.get('track');
+  secondary = q.get('secondary') === '1';
+  for (const k of Object.keys(facetLabels))
+    if (Object.hasOwn(k === 'validation' ? validationNames : facets[k], q.get(k))) extra[k] = q.get(k);
+  // Historical area URLs now select the equivalent cross-area task.
+  if (
+    scope === 'all' &&
+    (q.get('view') === 'loco' || ['locomotion', 'manipulation', 'navigation'].includes(q.get('area')))
+  ) {
+    group = -1;
+    track = '';
+    extra.task = q.get('view') === 'loco' ? 'locomotion' : q.get('area');
+    if (!q.has('priority')) grade = 'all';
   }
   if (Object.hasOwn(translations, q.get('topic'))) topic = q.get('topic');
+  if (track) secondary = false;
   $('sort').value = ['refs', 'name', 'date'].includes(q.get('sort')) ? q.get('sort') : 'grade';
   const i = paperFromHash();
-  selected = i >= 0 ? i : home;
+  selected = i >= 0 ? i : viewHome();
   drawer = i >= 0 || !mobile.matches;
   if (i >= 0) reveal(P[i]);
+  $('cross').open = secondary || Object.keys(extra).length > 0 || !!(activeGroups() && group >= 0);
   translate();
   autoRel();
 }
@@ -398,14 +494,25 @@ function go(i, clear = false) {
   autoRel();
   refresh(fitView);
   remember(true);
-  if (changedGrade) toast(t('Showing all priorities to open this paper', '已展开全部级别以查看该论文'));
+  if (changedGrade) toast(t('Expanded reading priorities to open this paper', '已调整阅读范围以显示该论文'));
   closeSearch();
 }
 function navigate(next) {
-  if (next === 'star' || next === 'compare') {
+  if (
+    next === 'compare' &&
+    !isCompare() &&
+    !P.some((p) => p.pairs.length && inSection(p) && hasPairIn(p, scope))
+  ) {
+    const current = scope;
+    clearSection();
+    scope = current;
+    toast(t('Showing all comparisons in this collection', '已显示当前范围内的全部方法对照'));
+  }
+  if (next === 'star') {
     clearSection();
     grade = 'all';
   }
+  if (next === 'compare') grade = 'all';
   screenMode = next;
   drawer = !mobile.matches;
   if (!P[selected]) selected = home;
@@ -425,7 +532,8 @@ function reset(full = false) {
   remember();
 }
 function tint(p) {
-  if (scope === 'rua') return Object.keys(clusters).indexOf(p.rua);
+  if (activeGroups()) return Object.keys(activeGroups()).indexOf(p[scope]);
+  if (group >= 0 && p.group !== group) return Object.keys(tracks[areas[group]]).length;
   if (group >= 0) return Object.keys(tracks[areas[group]]).indexOf(p.track);
   return p.group;
 }
@@ -439,7 +547,7 @@ function arrange() {
     if (!buckets.has(p.tint)) buckets.set(p.tint, []);
     buckets.get(p.tint).push(p);
   }
-  if (scope === 'all' && group < 0 && !topic && screenMode !== 'star') return;
+  if (scope === 'all' && group < 0 && !topic && !Object.keys(extra).length && screenMode !== 'star') return;
   // Give each primary class a single, stable region. Technical tags never split a region.
   const parts = [...buckets].sort(([x], [y]) => x - y);
   const cols = Math.ceil(Math.sqrt(parts.length));
@@ -462,50 +570,60 @@ function filterPanel(show) {
   $('sidebar').classList.toggle('show', show);
   $('shade').hidden = !show;
 }
-function filters(base) {
-  const rua = scope === 'rua';
+function filters(base, unscoped) {
+  const rua = scope === 'rua',
+    collection = activeGroups();
   const all = base.filter(inScope);
   const candidates = all.filter(inRole);
   $('scope').innerHTML = [
     ['all', 'stack', t('All research', '全领域')],
-    ['rua', 'network', t('RUA collection', 'RUA 专题')],
+    ['rua', 'network', collectionTitle('rua')],
+    ['simulation', 'cube', collectionTitle('simulation')],
   ]
     .map(
       ([s, ic, label]) =>
-        `<button class="${s === scope ? 'on' : ''}" data-scope="${s}">${icon(ic)}${label}<small>${num(s === 'all' ? base.length : base.filter((p) => p.rua).length)}</small></button>`,
+        `<button class="${s === scope ? 'on' : ''}" data-scope="${s}">${icon(ic)}${label}<small>${num(s === 'all' ? unscoped.length : unscoped.filter((p) => p[s] && (!isCompare() || hasPairIn(p, s))).length)}</small></button>`,
     )
     .join('');
   $('role').hidden = !rua;
   $('role').value = role;
-  const filtered = candidates.filter(inGrade);
+  const filtered = candidates.filter((p) => inGrade(p) && refined(p) && (!collection || inArea(p, group)));
   const section = candidates.filter(inSection);
-  const options = ['SA', 'all', 'S', 'A', 'B', 'C'];
+  const options = [...(rua && !role ? ['core'] : []), 'SA', 'all', 'S', 'A', 'B', 'C'];
+  $('grades').classList.toggle('hasCore', rua && !role);
   const counts = Object.fromEntries(
-    options.map((g) => [g, section.filter((p) => g === 'all' || g.includes(p.grade)).length]),
+    options.map((g) => [g, section.filter((p) => meetsPriority(p, g)).length]),
   );
   $('grades').innerHTML = options
     .map(
       (g) =>
-        `<button class="${g === grade ? 'on' : ''}" data-grade="${g}" aria-pressed="${g === grade}" title="${gradeText()[g] || t('Reading priority', '阅读优先级')}">${g === 'all' ? t('All', '全部') : g === 'SA' ? 'S + A' : g}<small>${num(counts[g])}</small></button>`,
+        `<button class="${g === grade ? 'on' : ''}" data-grade="${g}" aria-pressed="${g === grade}" title="${gradeText()[g] || t('Reading priority', '阅读优先级')}">${gradeLabel(g)}<small>${num(counts[g])}</small></button>`,
     )
     .join('');
   const button = (kind, k, label, n, index, active) =>
     `<button data-${kind}="${k}" class="${active ? 'on' : ''}" title="${esc(label)}">${index < 0 ? icon('all') : dot(index)}<span>${esc(label)}</span><small>${num(n)}</small></button>`;
-  $('field').textContent = rua
+  $('field').textContent = collection
     ? t('Research clusters', '研究方向')
     : group < 0
       ? t('Research areas', '研究方向')
       : G[group];
-  $('groups').innerHTML = rua
-    ? Object.entries(clusters)
+  $('groups').innerHTML = collection
+    ? Object.entries(collection)
         .map(([k, c], i) =>
-          button('cluster', k, c.name, filtered.filter((p) => p.rua === k).length, i, k === cluster),
+          button('cluster', k, c.name, filtered.filter((p) => p[scope] === k).length, i, k === cluster),
         )
         .join('')
     : group < 0
-      ? G.map((g, i) => button('group', i, g, filtered.filter((p) => p.group === i).length, i, false)).join(
-          '',
-        )
+      ? G.map(
+          (g, i) =>
+            (i === 0 || i === 4
+              ? '<div class="family">' +
+                (i === 0
+                  ? t('Robot intelligence', '感知、决策与行动')
+                  : t('Robot development', '开发与验证')) +
+                '</div>'
+              : '') + button('group', i, g, filtered.filter((p) => inArea(p, i)).length, i, false),
+        ).join('')
       : button('group', -1, t('All areas', '返回全部方向'), filtered.length, -1, false) +
         Object.entries(tracks[areas[group]])
           .map(([k, labels], i) =>
@@ -522,31 +640,81 @@ function filters(base) {
   $('topics').innerHTML = topic
     ? `<button class="on" data-topic="${esc(topic)}">${icon('x')} ${esc(tag(topic))}</button>`
     : '';
-  if (rua && baseURL)
-    $('topics').innerHTML += external(
-      baseURL + '/blob/main/guides/rua' + t('', '-zh') + '.md',
-      t('RUA reading guide ↗', '专题阅读指南 ↗'),
-    );
+  if (!collection && group >= 0 && secondary) {
+    const additional = filtered.filter((p) => p.secondary === areas[group]).length;
+    if (additional)
+      $('topics').innerHTML +=
+        '<small class="alsoCount">' +
+        t('Also contributing', '归入副方向') +
+        ' · ' +
+        num(additional) +
+        '</small>';
+  }
+  if (collection && baseURL)
+    $('topics').innerHTML += '<div class="collectionGuide">' + guide(scope) + '</div>';
+  facetsPanel();
 }
+function facetsPanel() {
+  const focused = document.activeElement?.dataset?.refine;
+  const opts = (id, label, vals, selectedKey) => {
+    const select = document.createElement('select');
+    select.id = 'filter-' + id;
+    select.dataset.refine = id;
+    select.add(new Option(t('Any', '不限'), ''));
+    for (const [k, n] of vals) select.add(new Option(n, k));
+    select.value = selectedKey || '';
+    const element = document.createElement('label');
+    element.append(label, select);
+    $('facetInputs').append(element);
+  };
+  $('facetInputs').replaceChildren();
+  const labels = [];
+  if (activeGroups()) {
+    opts(
+      'area',
+      t('Research area', '研究方向'),
+      areas.map((k, i) => [k, G[i]]),
+      areas[group],
+    );
+    if (group >= 0) labels.push(G[group]);
+  }
+  for (const [id, title] of Object.entries(facetLabels)) {
+    const entries = id === 'validation' ? validationNames : facets[id];
+    const choices = Object.entries(entries).map(([k, v]) => [k, local(v)]);
+    opts(id, local(title), choices, extra[id]);
+    if (extra[id]) labels.push(local(entries[extra[id]]));
+  }
+  if (focused) $('filter-' + focused)?.focus({ preventScroll: true });
+  $('secondary').checked = secondary;
+  if (secondary) labels.push(t('Secondary areas', '含副方向'));
+  $('refineCount').textContent = labels.length ? '· ' + labels.length : '';
+  $('applied').hidden = !labels.length;
+  $('applied').textContent = labels.join(' × ') + '  ×';
+  $('applied').title = t('Clear refinements', '清除交叉筛选') + ' · ' + labels.join(' × ');
+}
+const hasPairIn = (p, s) => p.pairs.some((pair) => s === 'all' || P[pair.a === p.i ? pair.b : pair.a][s]);
+const available = (p) => (screenMode !== 'star' || fav.has(p.id)) && (!isCompare() || hasPairIn(p, scope));
 function refresh(fitView = false) {
   const graph = screenMode === 'graph',
     stars = screenMode === 'star',
     compare = isCompare();
-  const base = P.filter((p) => (!stars || fav.has(p.id)) && (!compare || p.pairs.length));
-  filters(base);
+  const base = P.filter(available);
+  filters(base, compare ? P.filter((p) => p.pairs.length) : base);
   visible = base.filter(shown);
   fieldName = topic
     ? tag(topic)
     : cluster
-      ? clusters[cluster].name
+      ? activeGroups()[cluster].name
       : track
         ? local(tracks[areas[group]][track])
-        : G[group] || (scope === 'rua' ? t('RUA collection', 'RUA 专题') : '');
+        : activeGroups()
+          ? collectionTitle(scope)
+          : G[group] || (extra.task ? facets.task[extra.task][0] : '');
   arrange();
   visibleSet = new Set(visible.map((p) => p.i));
   if (!visibleSet.has(selected)) {
-    selected = visibleSet.has(home)
-      ? home
+    selected = visibleSet.has(viewHome())
+      ? viewHome()
       : (visible.slice().sort((a, b) => priority(b) - priority(a))[0]?.i ?? -1);
     autoRel();
   }
@@ -585,7 +753,7 @@ function refresh(fitView = false) {
         : compare
           ? t('Method comparisons', '方法对照')
           : t('Paper library', '文献库'));
-  const level = grade === 'all' ? t('All', '全部') : grade === 'SA' ? 'S + A' : grade;
+  const level = gradeLabel(grade);
   const total = num(visible.length) + t(' papers', ' 项');
   $('stats').textContent =
     level +
@@ -609,9 +777,18 @@ function refresh(fitView = false) {
     $('empty').querySelector('p').textContent = none
       ? t('Select the bookmark on a paper to save it here.', '点击论文旁的书签图标，保存感兴趣的工作。')
       : t('Try including all reading priorities.', '可尝试显示所有阅读优先级。');
-    $('clearAll').textContent = none
-      ? t('Browse library', '浏览文献库')
-      : t('Show all priorities', '显示全部级别');
+    const canExpand = P.some((p) => available(p) && inSection(p));
+    if (!none && !canExpand)
+      $('empty').querySelector('p').textContent = t(
+        'Try clearing a filter or changing the collection.',
+        '可清除部分筛选条件或切换收录范围。',
+      );
+    $('clearAll').textContent =
+      !none && !canExpand
+        ? t('Clear filters', '清除筛选')
+        : none
+          ? t('Browse library', '浏览文献库')
+          : t('Show all priorities', '显示全部级别');
   }
   if (!graph) renderList();
   detail();
@@ -620,10 +797,26 @@ function refresh(fitView = false) {
 }
 function renderList() {
   const sort = $('sort').value;
-  const key = [lang, screenMode, scope, group, topic, track, cluster, role, grade, sort, fav.size].join(':');
+  const key = [
+    lang,
+    screenMode,
+    scope,
+    group,
+    topic,
+    track,
+    cluster,
+    role,
+    grade,
+    sort,
+    fav.size,
+    secondary,
+    JSON.stringify(extra),
+  ].join(':');
   const list = $('list');
   if (isCompare()) {
-    const active = pairs.filter((x) => visibleSet.has(x.a) || visibleSet.has(x.b));
+    const active = pairs.filter(
+      (x) => inScope(P[x.a]) && inScope(P[x.b]) && (visibleSet.has(x.a) || visibleSet.has(x.b)),
+    );
     $('stats').textContent =
       num(active.length) +
       t(' comparisons · ', ' 组对照 · ') +
@@ -678,6 +871,7 @@ let width = 1,
   ox = 0,
   oy = 0,
   frame = 0,
+  clusterHits = [],
   hover = -1,
   drag = null;
 const ptr = new Map();
@@ -756,6 +950,7 @@ function paint() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
   $('zoom').textContent = Math.round(zoom * 100) + '%';
+  clusterHits = [];
   if (!visible.length) return;
   const compact = width < 480,
     top = $('center').querySelector('.heading').offsetHeight + 18,
@@ -790,7 +985,7 @@ function paint() {
       ring.add(j);
     }
   ring.add(active);
-  const center = G.map(() => [0, 0, 0]);
+  const center = Array.from({ length: colors.length }, () => [0, 0, 0]);
   for (const p of visible) {
     let dx = (p.x - mx) * sw,
       dy = (p.y - my) * sh;
@@ -901,6 +1096,69 @@ function paint() {
       compact ? 5 : 8,
       60,
     );
+  // The full names remain selectable in the sidebar. Compact map labels
+  // anchor each topical group even when the sidebar is a mobile drawer.
+  if (
+    activeGroups() &&
+    !cluster &&
+    zoom <= 1.45 &&
+    $('labels').checked &&
+    width >= 545 &&
+    height >= 535 &&
+    center.filter((c) => c[2]).length > 1
+  ) {
+    const labels =
+      scope === 'simulation'
+        ? {
+            scene: 'Real2Sim',
+            assets: 'Assets',
+            physics: 'Physics',
+            calibration: 'System ID',
+            world: 'Simulators',
+            demos: 'Data',
+            transfer: 'Sim2Real',
+            validation: 'Evaluation',
+          }
+        : {
+            control: 'RUA',
+            harness: 'Harnesses',
+            skills: 'Skills',
+            long: 'Long horizon',
+            sim: 'Transfer',
+            runtime: 'Runtime',
+            data: 'Demos',
+            nav: 'Navigation',
+            audit: 'Audits',
+          };
+    ctx.font = '600 11px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif';
+    center.forEach(([sx, sy, n], i) => {
+      if (!n) return;
+      const txt = labels[Object.keys(activeGroups())[i]];
+      if (!txt) return;
+      const w = ctx.measureText(txt).width + 16;
+      const x = clamp(sx / n - w / 2, 7, width - w - 7);
+      const points = ranked.filter((p) => p.tint === i);
+      if (!points.length || points.some((p) => p.i === selected && points.length === 1)) return;
+      let y = Math.min(...points.map((p) => p.cy - p.sz)) - 29;
+      if (y < top - 15) y = Math.max(...points.map((p) => p.cy + p.sz)) + 12;
+      if (
+        y + 19 > height - bottom + 22 ||
+        y < top - 15 ||
+        ranked.some((p) => p.cx >= x - 7 && p.cx <= x + w + 7 && p.cy >= y - 10 && p.cy <= y + 26)
+      )
+        return;
+      placed.push([x, y, x + w, y + 18]);
+      clusterHits.push({ x, y, w, id: Object.keys(activeGroups())[i] });
+      ctx.fillStyle = color(i) + '18';
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, 18, 5);
+      ctx.fill();
+      ctx.fillStyle = color(i);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, x + w / 2, y + 9);
+    });
+  }
   function label(p, forced) {
     const chosen = p.i === selected,
       txt = p.name.length > 24 ? p.name.slice(0, 22) + '…' : p.name;
@@ -919,10 +1177,7 @@ function paint() {
     ];
     for (let [x, y] of opts) {
       if (x < 5 || x + w > width - 5 || y < top - 22 || y + h > height - bottom + 17) continue;
-      if (
-        !forced &&
-        placed.some((b) => x < b[2] + 13 && x + w > b[0] - 13 && y < b[3] + 9 && y + h > b[1] - 9)
-      )
+      if (placed.some((b) => x < b[2] + 13 && x + w > b[0] - 13 && y < b[3] + 9 && y + h > b[1] - 9))
         continue;
       if (
         !forced &&
@@ -954,6 +1209,7 @@ function paint() {
     }
 }
 new ResizeObserver(requestDraw).observe(canvas);
+const clusterAt = (x, y) => clusterHits.find((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + 18);
 function hit(x, y) {
   let id = -1,
     best = Infinity;
@@ -1013,6 +1269,12 @@ canvas.addEventListener('pointermove', (e) => {
   }
   if (e.pointerType === 'touch') return;
   const i = hit(x, y);
+  if (i < 0 && clusterAt(x, y)) {
+    clearHover();
+    canvas.style.cursor = 'pointer';
+    return;
+  }
+  if (i < 0) canvas.style.cursor = 'grab';
   if (hover !== i) {
     hover = i;
     canvas.style.cursor = i < 0 ? 'grab' : 'pointer';
@@ -1032,7 +1294,13 @@ function endDrag(e) {
   drag = null;
   if (!ptr.size) canvas.classList.remove('drag');
   if (canClick) {
-    let i = hit(...point(e));
+    const pt = point(e),
+      item = clusterAt(...pt);
+    if (item) {
+      document.querySelector('[data-cluster="' + item.id + '"]')?.click();
+      return;
+    }
+    const i = hit(...pt);
     if (i >= 0) go(i);
   }
 }
@@ -1133,11 +1401,25 @@ document.addEventListener('click', async (e) => {
     go(+d.go, !!target.closest('#results'));
     return;
   }
-  if (['group', 'scope', 'topic', 'grade', 'cluster', 'track', 'route'].some((key) => key in d)) {
+  if (
+    ['group', 'scope', 'topic', 'grade', 'cluster', 'track', 'route', 'collection', 'extraarea'].some(
+      (key) => key in d,
+    )
+  ) {
     if ('scope' in d) {
       clearSection();
       scope = d.scope;
-      selected = home;
+      if (grade === 'SA') grade = collectionGrade();
+      selected = viewHome();
+    } else if ('collection' in d) {
+      const p = P[selected];
+      clearSection();
+      scope = d.collection;
+      cluster = p[scope];
+    } else if ('extraarea' in d) {
+      clearSection();
+      group = areas.indexOf(d.extraarea);
+      secondary = true;
     } else if ('group' in d) {
       group = +d.group;
       topic = track = '';
@@ -1153,6 +1435,7 @@ document.addEventListener('click', async (e) => {
       topic = '';
     } else if ('track' in d) {
       track = track === d.track ? '' : d.track;
+      if (track) secondary = false;
       topic = '';
     } else if (['RUA', 'RDA'].includes(d.topic)) {
       const current = role;
@@ -1164,7 +1447,12 @@ document.addEventListener('click', async (e) => {
       clearSection();
       topic = current === d.topic ? '' : d.topic;
     }
-    if (!('grade' in d) && grade !== 'all' && !P.some((p) => shown(p) && (!isCompare() || p.pairs.length))) {
+    if (
+      !('grade' in d) &&
+      grade !== 'all' &&
+      !P.some((p) => shown(p) && available(p)) &&
+      P.some((p) => available(p) && inSection(p))
+    ) {
       grade = 'all';
       toast(t('No matches at that priority. Showing all levels.', '当前级别无匹配，已展开全部级别'));
     }
@@ -1240,8 +1528,14 @@ on('clearAll', () => {
     return;
   }
   grade = 'all';
-  if (!P.some((p) => shown(p) && (!isCompare() || p.pairs.length))) reset(true);
-  else {
+  if (!P.some((p) => shown(p) && available(p))) {
+    const prev = scope;
+    clearSection();
+    scope = prev;
+    if (!P.some((p) => available(p) && inSection(p))) scope = 'all';
+    refresh(true);
+    remember();
+  } else {
     refresh(true);
     remember();
   }
@@ -1261,13 +1555,46 @@ $('sort').addEventListener('change', () => {
 });
 $('role').addEventListener('change', () => {
   role = $('role').value;
+  if (grade === 'core') grade = 'SA';
   topic = '';
-  if (!P.some((p) => shown(p) && (!isCompare() || p.pairs.length))) cluster = '';
+  if (!P.some((p) => shown(p) && available(p))) cluster = '';
   if (mobile.matches) drawer = false;
   refresh(true);
   remember(true);
   filterPanel(false);
 });
+function applyRefinements() {
+  if (mobile.matches) drawer = false;
+  if (
+    grade !== 'all' &&
+    !P.some((p) => shown(p) && available(p)) &&
+    P.some((p) => inSection(p) && available(p))
+  ) {
+    grade = 'all';
+    toast(t('No matches at that priority. Showing all levels.', '当前级别无匹配，已展开全部级别'));
+  }
+  refresh(true);
+  remember(true);
+}
+$('facetInputs').addEventListener('change', (e) => {
+  const id = e.target.dataset.refine;
+  if (id === 'area') group = areas.indexOf(e.target.value);
+  else if (e.target.value) extra[id] = e.target.value;
+  else delete extra[id];
+  applyRefinements();
+});
+$('secondary').addEventListener('change', () => {
+  secondary = $('secondary').checked;
+  if (secondary) track = '';
+  applyRefinements();
+});
+for (const id of ['applied', 'clearFacets'])
+  on(id, () => {
+    extra = {};
+    secondary = false;
+    if (activeGroups()) group = -1;
+    applyRefinements();
+  });
 $('labels').addEventListener('change', requestDraw);
 for (const key of ['cites', 'near'])
   on(key, () => {

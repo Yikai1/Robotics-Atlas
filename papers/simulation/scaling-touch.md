@@ -4,13 +4,15 @@ name: "Scaling Touch"
 title: "Scaling Touch for Robot Dexterity through Simulation"
 date: "2026"
 area: "simulation"
-topics: ["触觉感知", "仿真平台", "灵巧操作"]
+topics: ["触觉感知", "仿真平台", "灵巧操作", "灵巧手"]
 source: "https://tactilesim.github.io/"
 origin: "public-source"
-track: "physics"
+track: "calibration"
 grade: "B"
 idea: {"en": "Real sensor responses calibrate simulated touch so a dexterous hand can reuse learned contact feedback on hardware.", "zh": "用真实传感器的受力响应标定仿真触觉模型，让机械手把仿真中学到的接触反馈用于真机。"}
 cites: []
+simulation: "physics"
+validation: ["sim", "hardware"]
 ---
 
 # Scaling Touch for Robot Dexterity through Simulation

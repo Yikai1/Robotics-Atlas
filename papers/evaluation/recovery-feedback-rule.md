@@ -7,7 +7,7 @@ area: "evaluation"
 topics: ["失败恢复", "闭环纠错", "RUA"]
 source: "https://github.com/YanK1n9/robot-agent-runtime/blob/6f233c6d3a09837a2550c9203c7a2eb6eab7e375/README.md#L88-L106"
 origin: "atlas-index"
-track: "safe"
+track: "analysis"
 grade: "B"
 rua: "runtime"
 trace: {"node": "recovery-feedback-rule", "depth": "L3", "url": "https://github.com/YanK1n9/robot-agent-runtime/blob/6f233c6d3a09837a2550c9203c7a2eb6eab7e375/README.md#L88-L106", "peer": "2612.41331"}

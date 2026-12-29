@@ -8,10 +8,10 @@
     <title>Robotics Atlas · Research map</title>
     <meta
       name="description"
-      content="Explore robotics research by method, reading priority and citation. Read bilingual ideas and compare approaches to robot-use agents."
+      content="Explore robotics research by method, reading priority and citation. Read bilingual ideas and compare approaches in the Simulation and RUA collections."
     />
     <link rel="icon" href="atlas.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=3" />
   </head>
   <body>
     <header>
@@ -72,6 +72,7 @@
             </div>
             <div id="grades"></div>
             <select id="role" aria-label="Agent role" data-label="智能体角色" hidden>
+              <option value="core" data-zh="RUA 或 RDA">RUA or RDA</option>
               <option value="" data-zh="全部角色与相关研究">All roles &amp; context</option>
               <option value="RUA" data-zh="RUA · 运行时操控">RUA · Robot use</option>
               <option value="RDA" data-zh="RDA · 技能开发">RDA · Development</option>
@@ -84,6 +85,19 @@
             <div id="groups"></div>
             <div id="topics"></div>
           </section>
+          <details id="cross">
+            <summary><span data-zh="交叉筛选">Refine by</span><span id="refineCount"></span></summary>
+            <div id="facetInputs"></div>
+            <label class="switch"
+              ><span data-zh="方向包含副方向">Include secondary areas</span
+              ><input id="secondary" type="checkbox"
+            /></label>
+            <p data-zh="验证条件仅展示已标注的工作。未标注时，实验条件尚不确定。">
+              Validation filters only include documented experiments. Missing labels indicate unknown
+              coverage.
+            </p>
+            <button id="clearFacets" data-zh="清除交叉筛选">Clear refinements</button>
+          </details>
           <section id="controls">
             <label class="switch"
               ><span data-zh="显示论文名称">Paper names</span><input type="checkbox" id="labels" checked
@@ -102,6 +116,7 @@
           <div>
             <h1 id="pageTitle">Research map</h1>
             <div id="stats" aria-live="polite"></div>
+            <button id="applied" hidden></button>
           </div>
           <div class="seg" id="modes">
             <button class="active" id="cites" data-zh="引用">Citations</button
@@ -155,7 +170,7 @@
       <div id="aboutText"></div>
     </dialog>
     <div id="toast" role="status" hidden></div>
-    <script src="data.js"></script>
-    <script src="app.js"></script>
+    <script src="data.js?v=3"></script>
+    <script src="app.js?v=3"></script>
   </body>
 </html>

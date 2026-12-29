@@ -236,5 +236,9 @@
   "闭环纠错": "Closed-loop correction",
   "隐式地形表征": "Implicit terrain representations",
   "零样本泛化": "Zero-shot generalization",
-  "预训练": "Pretraining"
+  "预训练": "Pretraining",
+  "运动与全身控制": "Locomotion & whole-body control",
+  "灵巧手": "Dexterous hand",
+  "机械臂": "Robot arm",
+  "纠错示范": "Recovery demonstrations"
 }

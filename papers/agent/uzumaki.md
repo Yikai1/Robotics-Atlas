@@ -7,7 +7,7 @@ area: "agent"
 topics: ["技能库", "自我改进", "RDA"]
 source: "https://github.com/alokdidde/uzumaki/blob/a72f32dea2e000287a5110effb909e5ab3d2e1e5/docs/features/end-to-end-demo.md#L64-L72"
 origin: "atlas-index"
-track: "skills"
+track: "tools"
 grade: "B"
 rua: "sim"
 trace: {"node": "uzumaki", "depth": "L3", "url": "https://github.com/alokdidde/uzumaki/blob/a72f32dea2e000287a5110effb909e5ab3d2e1e5/docs/features/end-to-end-demo.md#L64-L72", "peer": "2612.13193"}

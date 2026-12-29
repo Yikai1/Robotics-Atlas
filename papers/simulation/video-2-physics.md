@@ -11,6 +11,8 @@ track: "physics"
 grade: "B"
 idea: {"en": "Reconstructing motion in Blender allows measured video trajectories to check geometry and dynamics against simulated replay.", "zh": "在 Blender 中重建录像里的运动，通过测量轨迹并对照回放，检查物体几何和动力学参数。"}
 cites: []
+simulation: "scene"
+validation: ["sim"]
 ---
 
 # Video 2 Physics

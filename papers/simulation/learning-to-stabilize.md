@@ -11,6 +11,8 @@ track: "physics"
 grade: "B"
 idea: {"en": "A learned controller adjusts solver settings from simulation state to balance stability, computation and excessive damping.", "zh": "让策略根据当前物理状态动态调节求解器参数，在稳定计算的同时限制额外开销和过度阻尼。"}
 cites: []
+simulation: "physics"
+validation: ["sim"]
 ---
 
 # Learning to Stabilize: A Policy-Based Approach to Physics Simulation Parameter Control

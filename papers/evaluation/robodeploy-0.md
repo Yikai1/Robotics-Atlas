@@ -13,6 +13,8 @@ rua: "runtime"
 trace: {"node": "robodeploy-0", "depth": "L3", "url": "https://www.midcentury.xyz/blog/robodeploy-0#comparing-llm-agents-across-environments", "peer": "2612.33436"}
 idea: {"en": "Compares paused and asynchronous simulation against physical trials on industrial and data-center tasks.", "zh": "在工业与数据中心任务中对照真机、暂停仿真和异步仿真，检查哪种设置更能预测真实表现。"}
 cites: []
+simulation: "validation"
+validation: ["sim", "hardware"]
 ---
 
 # RoboDeploy-0: How do frontier VLAs, WAMs and LLMs compare on real industrial and data center tasks?

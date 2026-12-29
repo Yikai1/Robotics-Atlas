@@ -11,6 +11,7 @@ track: "scene"
 grade: "C"
 idea: {"en": "The asset library organizes simulated objects around supported interactions so developers can select mechanisms for a specific task.", "zh": "按机器人可执行的交互来组织仿真物件，让开发者能根据任务所需的活动结构挑选素材。"}
 cites: []
+simulation: "assets"
 ---
 
 # Introducing Palatial’s Open Simulation Asset Library

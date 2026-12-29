@@ -7,7 +7,7 @@ area: "evaluation"
 topics: ["结果复核", "异步推理", "实时交互", "RUA"]
 source: "https://github.com/VisionChengzhuo/robodive-v2/blob/5e2b4660894389833456bf3a14dff40891c728cf/README.md#L68-L79"
 origin: "atlas-index"
-track: "audit"
+track: "analysis"
 grade: "B"
 rua: "audit"
 trace: {"node": "robodive-v2-hexashell", "depth": "L3", "url": "https://github.com/VisionChengzhuo/robodive-v2/blob/5e2b4660894389833456bf3a14dff40891c728cf/README.md#L68-L79", "peer": "2610.23479"}

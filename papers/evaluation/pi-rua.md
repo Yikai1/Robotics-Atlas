@@ -7,7 +7,7 @@ area: "evaluation"
 topics: ["结果复核", "工具调用", "评测基准", "RUA"]
 source: "https://github.com/hku-sail/Pi-RUA/blob/3825a2fda5a1926358fad7dcdbb21857f9a01d95/README.md#L64-L75"
 origin: "atlas-index"
-track: "audit"
+track: "analysis"
 grade: "B"
 rua: "audit"
 trace: {"node": "pi-rua", "depth": "L3", "url": "https://github.com/hku-sail/Pi-RUA/blob/3825a2fda5a1926358fad7dcdbb21857f9a01d95/README.md#L64-L75", "peer": "mini-rua"}

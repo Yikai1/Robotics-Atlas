@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TAXONOMY = json.loads((ROOT / "scripts/taxonomy.json").read_text(encoding="utf-8"))
 AREAS = TAXONOMY["areas"]
 CLUSTERS = TAXONOMY["clusters"]
+SIMULATION = TAXONOMY["simulationClusters"]
+FACETS = TAXONOMY["facets"]
 TAGS = json.loads((ROOT / "scripts/tags.json").read_text(encoding="utf-8"))
 SHORTLIST_LIMIT = 100
 
@@ -52,7 +54,7 @@ def load(path):
         k, v = line.split(": ", 1)
         require(
             k
-            in "id name title date area topics source origin cites evidence report track rua grade idea trace comparisons".split()
+            in "id name title date area topics source origin cites evidence report track secondary rua simulation validation grade idea trace comparisons".split()
             and k not in p,
             (path, k),
         )
@@ -81,6 +83,21 @@ def load(path):
     require(p.get("grade") in ("S", "A", "B", "C"), f"{path}: invalid priority")
     if "rua" in p:
         require(p["rua"] in CLUSTERS, f"{path}: unknown RUA cluster")
+    if "simulation" in p:
+        require(p["simulation"] in SIMULATION, f"{path}: unknown Simulation cluster")
+    if "secondary" in p:
+        require(
+            p["secondary"] in AREAS and p["secondary"] != p["area"],
+            f"{path}: secondary must be a different research area",
+        )
+    if "validation" in p:
+        experiments = p["validation"]
+        require(
+            isinstance(experiments, list) and experiments
+            and all(k in ("sim", "hardware") for k in experiments)
+            and len(experiments) == len(set(experiments)),
+            f"{path}: invalid validation settings",
+        )
     if "trace" in p:
         trace = p["trace"]
         require(
@@ -141,7 +158,20 @@ def load(path):
     return p
 
 
+def validate_taxonomy():
+    for collection in (CLUSTERS, SIMULATION):
+        for cluster in collection.values():
+            require(cluster["name"].strip(), "Missing cluster name")
+            for key in ("question", "hint"):
+                texts = cluster[key]
+                require(len(texts) == 2 and all(x.strip() for x in texts), key)
+    for options in FACETS.values():
+        for en, zh, tags in options.values():
+            require(en and zh and tags and all(t in TAGS for t in tags), en)
+
+
 def build_rows():
+    validate_taxonomy()
     rows = [load(path) for path in sorted((ROOT / "papers").glob("*/*.md"))]
     for k in ("id", "title", "source"):
         seen = {}
@@ -225,6 +255,8 @@ def main():
         groups=[v["name"] for v in AREAS.values()],
         tracks={k: v["tracks"] for k, v in AREAS.items()},
         clusters=CLUSTERS,
+        simulationClusters=SIMULATION,
+        facets=FACETS,
         translations=TAGS,
         areas=list(AREAS),
         papers=rows,
@@ -246,7 +278,9 @@ def main():
         sum(p["grade"] in ("S", "A") for p in rows),
         "shortlisted,",
         sum(bool(p.get("rua")) for p in rows),
-        "RUA collection records",
+        "RUA collection records,",
+        sum(bool(p.get("simulation")) for p in rows),
+        "Simulation collection records",
     )
 
 

@@ -9,7 +9,7 @@ source: "https://cmu-l3.github.io/blog/2026/flashcua/"
 origin: "atlas-index"
 cites: ["2609.40284"]
 evidence: {"2609.40284": "https://cmu-l3.github.io/blog/2026/flashcua/#ref-5"}
-track: "online"
+track: "latency"
 grade: "C"
 rua: "runtime"
 trace: {"node": "flashcua", "depth": "L3", "url": "https://cmu-l3.github.io/blog/2026/flashcua/#results-cuaspeedrun", "peer": "2612.06021"}

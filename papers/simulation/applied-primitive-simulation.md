@@ -13,6 +13,8 @@ rua: "sim"
 trace: {"node": "applied-primitive-simulation", "depth": "L2", "url": "https://www.appliedintuition.com/research-blog/primitive-simulation-models-for-contact-rich-rl", "peer": "2612.38163"}
 idea: {"en": "Simplified engagement constraints accelerate training for threaded or geared contacts before transfer to detailed mesh simulation.", "zh": "用简化约束表示螺纹或齿轮何时啮合，先快速训练接触策略，再迁入精细网格仿真。"}
 cites: []
+simulation: "physics"
+validation: ["sim"]
 ---
 
 # Primitive Simulation Models Unleash Contact-Rich Reinforcement Learning

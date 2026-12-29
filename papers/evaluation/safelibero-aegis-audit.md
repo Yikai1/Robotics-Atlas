@@ -7,7 +7,7 @@ area: "evaluation"
 topics: ["安全约束", "结果复核", "RUA"]
 source: "https://github.com/Shaswat2001/safety-leaderboard/blob/a17e1d60cf74f31df124bdcd6e0eac4e5a7d1429/leaderboard/safelibero_long.json"
 origin: "atlas-index"
-track: "safe"
+track: "audit"
 grade: "B"
 rua: "sim"
 trace: {"node": "safelibero-aegis-audit", "depth": "L3", "url": "https://github.com/Shaswat2001/safety-leaderboard/blob/a17e1d60cf74f31df124bdcd6e0eac4e5a7d1429/leaderboard/safelibero_long.json", "peer": "2611.14115"}

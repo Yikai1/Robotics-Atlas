@@ -4,13 +4,15 @@ name: "sim2real-robot-identification"
 title: "sim2real-robot-identification"
 date: ""
 area: "simulation"
-topics: ["系统辨识", "Sim2Real"]
+topics: ["系统辨识", "Sim2Real", "机械臂"]
 source: "https://github.com/iit-DLSLab/sim2real-robot-identification"
 origin: "public-source"
-track: "physics"
+track: "calibration"
 grade: "B"
 idea: {"en": "Matching simulated responses to hardware recordings calibrates dynamics for quadrupeds and robot arms before training.", "zh": "对照真机记录和仿真响应，估计四足机器人或机械臂的动力学参数来校准训练环境。"}
 cites: []
+simulation: "calibration"
+validation: ["sim"]
 ---
 
 # sim2real-robot-identification

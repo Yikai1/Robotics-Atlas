@@ -7,7 +7,7 @@ area: "evaluation"
 topics: ["结果复核", "实时交互", "RUA"]
 source: "https://github.com/siddhartha-yz/RUA-research/blob/e089a95f044e28a613e9a4193092d6667098e3ec/results/qwen4-rolling/tempo/grace.md"
 origin: "atlas-index"
-track: "audit"
+track: "analysis"
 grade: "B"
 rua: "audit"
 trace: {"node": "qwen4-decision-timing", "depth": "L3", "url": "https://github.com/siddhartha-yz/RUA-research/blob/e089a95f044e28a613e9a4193092d6667098e3ec/results/qwen4-rolling/tempo/grace.md", "peer": "2612.35234"}

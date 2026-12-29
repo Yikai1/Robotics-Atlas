@@ -7,10 +7,13 @@ area: "simulation"
 topics: ["Sim2Real", "强化学习", "仿真迁移"]
 source: "https://sydekickrobotics.com/blog/training-robots-for-the-factory-floor"
 origin: "public-source"
-track: "transfer"
+track: "calibration"
 grade: "B"
 idea: {"en": "Targeted variation of factory contact conditions lets parallel reinforcement learning train both fast execution and recovery.", "zh": "在仿真中重建产线关键接触，针对易变条件做随机化，用并行强化学习同时练习快速执行和出错恢复。"}
 cites: []
+secondary: "policy"
+simulation: "transfer"
+validation: ["sim", "hardware"]
 ---
 
 # Training Robots for the Factory Floor

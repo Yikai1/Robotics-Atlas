@@ -7,10 +7,11 @@ area: "simulation"
 topics: ["仿真平台", "示范生成"]
 source: "https://github.com/HorizonRobotics/RoboOrchardSim"
 origin: "public-source"
-track: "tools"
+track: "physics"
 grade: "C"
 idea: {"en": "Reusable Isaac scenes and robot components support trajectory collection and policy tests under a common task configuration.", "zh": "复用 Isaac 中的场景和机器人组件，在同一任务配置下采集操作轨迹并运行策略评测。"}
 cites: []
+simulation: "world"
 ---
 
 # RoboOrchardSim

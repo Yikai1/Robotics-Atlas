@@ -7,7 +7,7 @@ area: "evaluation"
 topics: ["执行验证", "接触操作", "双臂操作", "机器人操作", "RDA"]
 source: "https://github.com/by-luckk/skydive-robot-harness/blob/ecf475a40a99ffee8c6e2edd2f0bc834ea6732bb/tabletop/episodes.csv"
 origin: "atlas-index"
-track: "safe"
+track: "audit"
 grade: "B"
 rua: "long"
 trace: {"node": "x5-tabletop-audit", "depth": "L3", "url": "https://github.com/by-luckk/skydive-robot-harness/blob/ecf475a40a99ffee8c6e2edd2f0bc834ea6732bb/tabletop/episodes.csv", "peer": "2610.16782"}

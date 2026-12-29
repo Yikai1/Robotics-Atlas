@@ -1722,3 +1722,163 @@ details p,
     padding-inline: 13px;
   }
 }
+
+/* Cross-area questions are independent of a paper's primary classification. */
+#cross {
+  background: transparent;
+  padding: 11px 8px;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+#cross summary {
+  font-size: 13.5px;
+}
+#refineCount {
+  color: #7de6c6;
+  margin-left: 8px;
+}
+#facetInputs label {
+  display: block;
+  margin-top: 9px;
+  color: var(--sub);
+  font-size: 12px;
+}
+#facetInputs select {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+#cross .switch {
+  font-size: 13px;
+  padding: 0;
+  margin-top: 6px;
+}
+#cross p {
+  font-size: 12px;
+  color: var(--sub);
+  margin: 1px 0 6px;
+}
+#clearFacets,
+#applied {
+  font-size: 13px;
+  color: var(--blue);
+}
+#applied {
+  pointer-events: auto;
+  max-width: 100%;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  margin: 4px 0 0;
+}
+#applied:hover,
+#clearFacets:hover {
+  text-decoration: underline;
+}
+#groups .family {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #90a4be;
+  margin: 9px 8px 3px;
+  text-transform: uppercase;
+}
+#groups .family:first-child {
+  margin-top: 0;
+}
+#groups button span {
+  overflow-wrap: anywhere;
+}
+#detail .collectionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+#detail .collectionLinks button {
+  background: #123233;
+  color: #91e7d2;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+#detail .collectionLinks button:hover {
+  background: #194344;
+}
+#detail .tags .minor {
+  border: 1px dashed #597293;
+  color: #adcaeb;
+}
+#detail .study {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 6px;
+}
+#sidebar #topics button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#sidebar #groups button small {
+  min-width: 1.3em;
+  text-align: right;
+}
+#sidebar #groups button[data-cluster] {
+  min-height: 32px;
+}
+#cross + .switch,
+#controls {
+  padding-top: 4px;
+}
+#cross + #controls {
+  border-top: 1px solid var(--line);
+}
+#detail .guidance {
+  border-color: #27554e;
+  background: #11272b;
+}
+#detail .guidance summary {
+  color: #91e7d2;
+}
+#topics .collectionGuide {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  align-items: center;
+  color: var(--blue);
+  font-size: 13px;
+  margin: 8px 9px 1px;
+}
+@media (min-width: 1101px) and (max-height: 890px) {
+  #sidebar #groups button,
+  #sidebar #groups button[data-cluster] {
+    min-height: 29px;
+    padding: 4px 7px;
+  }
+  #scroller h3 {
+    margin-bottom: 5px;
+  }
+  #sidebar section {
+    padding: 10px 0;
+  }
+  #sidebar .filterHead {
+    padding-top: 13px;
+  }
+  #aboutBtn {
+    padding: 11px 18px;
+  }
+}
+#sidebar #grades.hasCore button:first-child {
+  grid-column: span 4;
+}
+#sidebar #grades.hasCore button:nth-child(3) {
+  grid-column: span 2;
+}
+.alsoCount {
+  display: block;
+  margin: 5px 8px;
+}

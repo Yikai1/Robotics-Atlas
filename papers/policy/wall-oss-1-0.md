@@ -7,7 +7,7 @@ area: "policy"
 topics: ["机器人基础模型", "VLA"]
 source: "https://x2robot.com/en/news/6b03bb23dc5c3a0f81901b1d"
 origin: "public-source"
-track: "vla"
+track: "imitation"
 grade: "B"
 idea: {"en": "Joint pretraining connects visual instruction understanding with physical actions before testing new commands in unfamiliar scenes.", "zh": "把看图理解指令与预测物理动作放在一起预训练，再让机器人在陌生场景里执行新要求。"}
 cites: []
