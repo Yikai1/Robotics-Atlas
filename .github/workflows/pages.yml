@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Serialize builds per ref so that an older build cannot publish last.
+concurrency:
+  group: atlas-pages-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,6 +26,12 @@ jobs:
           python3 scripts/build.py
           node --check docs/app.js
           python3 -m unittest discover -s tests -v
+      - name: Mark the deployed revision and refresh the graph URL
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > docs/revision.txt
+          sed -i -E "s|data[.]js[?]v=[[:alnum:]._-]+|data.js?v=$GITHUB_SHA|g" docs/index.html
+          grep -Fq "data.js?v=$GITHUB_SHA" docs/index.html
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -30,9 +41,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
