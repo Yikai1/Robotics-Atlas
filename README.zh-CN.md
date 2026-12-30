@@ -41,3 +41,9 @@
 图谱用实线表示引用，用虚线表示相似。共记录 3,397 条引用，其中 2,846 条有原文定位。节点大小反映库内被引量。分级、上游复核深度和被引量是三个独立指标。
 
 [来源与分级](SOURCES.md) · [收录与更新](AGENTS.md) · [构建与发布](README.md#sources-and-maintenance)
+
+## 自动构建与发布
+
+日常收录只提交论文 Markdown 和必要的标签、分类源文件。[GitHub Actions](.github/workflows/pages.yml) 自动生成图谱索引并执行校验。拉取请求只做校验，`main` 通过后直接发布网站。生成的 `docs/data.js` 和部署版本标记均不进入 Git 历史。
+
+在[工作流运行记录](https://github.com/Yikai1/Robotics-Atlas/actions/workflows/pages.yml)检查构建和部署结果，用[线上版本](https://yikai1.github.io/Robotics-Atlas/revision.txt)核实实际发布的提交。[在线索引](https://yikai1.github.io/Robotics-Atlas/data.js)地址不变。首次本地预览或测试前需运行 `python3 scripts/build.py`。派生仓库请将 Pages 发布源设为 GitHub Actions。

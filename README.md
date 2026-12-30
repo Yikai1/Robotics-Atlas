@@ -41,7 +41,7 @@ Search with `/` or `Ctrl/⌘ K` across both languages, tags, names and arXiv IDs
 
 The RUA index draws on [Robot-Agent-Atlas](https://github.com/lylechan42/Robot-Agent-Atlas/tree/90bc3c189bc8f3d4acc93b4846155d2a5e3a133a). See [sources and grading](SOURCES.md) for coverage, attribution and limitations. Use the [contribution guide](AGENTS.md) to update the Markdown records.
 
-Build offline with Python 3.10+ and Node.js 18+. The checked-in site uses no database or third-party runtime.
+Build offline with Python 3.10+ and Node.js 18+. A fresh checkout needs a build before tests or preview. The static site uses no database or third-party runtime.
 
 ```bash
 python3 scripts/build.py
@@ -52,4 +52,12 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 With Playwright installed, run `node tests/browser.cjs` against the preview server for optional interaction tests. Set `CHROMIUM_PATH` to use a system browser.
 
-Open [localhost](http://127.0.0.1:8000/). GitHub Pages serves `main/docs`, so commit the rebuilt `docs/data.js` with the Markdown changes. Forks can set `GITHUB_REPOSITORY=owner/repo` when building. The optional `scripts/radar.py` lists new arXiv candidates without editing the collection. The workflows under `examples/` are inactive.
+Open [localhost](http://127.0.0.1:8000/).
+
+### Automatic publishing
+
+Commit the Markdown records and any required taxonomy or tag edits. Git ignores the generated index and deployment marker. The [Pages workflow](.github/workflows/pages.yml) builds and checks pull requests, then publishes verified builds from `main` directly to GitHub Pages. The workflow can also be run manually on `main`. It never commits generated files to the repository.
+
+Check [the workflow run](https://github.com/Yikai1/Robotics-Atlas/actions/workflows/pages.yml) and compare the [deployed revision](https://yikai1.github.io/Robotics-Atlas/revision.txt) with the commit SHA. The [live index](https://yikai1.github.io/Robotics-Atlas/data.js) stays at the same URL. Full notes link to the Markdown sources.
+
+For forks, set **Settings → Pages → Source** to **GitHub Actions**. Actions supplies `GITHUB_REPOSITORY` automatically. When building locally for a fork, set `GITHUB_REPOSITORY=owner/repo`. The optional `scripts/radar.py` lists arXiv candidates without editing the collection. Its example workflow remains inactive.

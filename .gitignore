@@ -8,3 +8,7 @@ node_modules/
 *.log
 *.zip
 *.tar.gz
+
+# GitHub Pages build output
+/docs/data.js
+/docs/revision.txt

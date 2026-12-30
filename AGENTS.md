@@ -59,4 +59,11 @@ S 对应可能改变研究路线的关键证据，A 是回答具体问题的优�
 - 对照消融和失败条件，分清作者结论、已核对事实和仍待验证的解释。突出领先点、迁移边界和下一步值得研究的问题。
 - 记录公开的论文版本、项目、代码、权重、数据和关键证据位置。可选在线资源不确定时留空。
 
-只发布可公开信息。不要放入私有文件、内部笔记、账号、令牌、个人设备信息或没有再发布权限的附件。不要整段转载外部综述、图表和摘要。引用与相似关系保持分离。使用 `python3 scripts/build.py` 和 `python3 -m unittest discover -s tests -v` 校验，检查实际差异再提交。`docs/data.js` 是构建产物，须与文献一起提交。
+只发布可公开信息。不要放入私有文件、内部笔记、账号、令牌、个人设备信息或没有再发布权限的附件。不要整段转载外部综述、图表和摘要。引用与相似关系保持分离。
+
+## 提交与自动发布
+
+- 收录论文时只提交相关的 `papers/<area>/<id>.md` 和必要的标签、分类源文件。检查实际差异，批量收录合为一次提交。不要提交或上传 `docs/data.js`、`docs/revision.txt` 等生成物。日常收录不改工作流和 Pages 设置。
+- 本地有完整仓库时依次运行 `python3 scripts/build.py`、`python3 -m unittest discover -s tests -v`、`node --check docs/app.js`。从干净检出开始必须先构建，测试会读取生成的索引。仅能通过 GitHub 接口提交时，先核对源文件，再按提交 SHA 查验远程构建与测试。发现校验失败先修复。
+- [Pages 工作流](.github/workflows/pages.yml) 在拉取请求中只做校验。推送到 `main` 后，GitHub Actions 重建全量索引，通过校验后发布 `docs/` 下的静态网站。工作流不向分支写回索引。
+- 回读远端源文件和提交，检查对应的 [Actions 运行](https://github.com/Yikai1/Robotics-Atlas/actions/workflows/pages.yml) 中 build、publish 两项。核对[上线版本](https://yikai1.github.io/Robotics-Atlas/revision.txt)及[线上索引](https://yikai1.github.io/Robotics-Atlas/data.js)。若后续提交已发布，检查它是否包含本次更改。只更新已有笔记正文时，索引内容可能不变，核对远端正文和发布版本即可。区分提交成功、等待发布、部署失败和已核验上线。不要因部署排队或缓存延迟重复提交。
